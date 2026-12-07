@@ -28,13 +28,13 @@
         </div>
     </nav>
 
-    <!-- Admin Panel (Hidden by default, shows only when logged in) -->
+    <!-- Admin Panel (Secured strictly for Felom4481@gmail.com) -->
     <div id="adminPanel" class="hidden bg-zinc-900 border-b border-zinc-800 py-6 px-6">
         <div class="max-w-4xl mx-auto">
             <h2 class="text-xl font-bold mb-4 text-amber-400">لوحة تحكم الأدمن (إضافة منتج جديد)</h2>
             <form id="addProductForm" onsubmit="addNewProduct(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <input type="text" id="prodName" placeholder="اسم المنتج (مثال: هودي ألفا)" required class="bg-zinc-950 border border-zinc-700 px-4 py-2 rounded-lg text-white text-sm">
-                <input type="text" id="prodPrice" placeholder="السعر (مثال: 850 EGP)" required class="bg-zinc-950 border border-zinc-700 px-4 py-2 rounded-lg text-white text-sm">
+                <input type="text" id="prodPrice" placeholder="السعر (مثال: 850)" required class="bg-zinc-950 border border-zinc-700 px-4 py-2 rounded-lg text-white text-sm">
                 <input type="text" id="prodImg" placeholder="رابط الصورة (Image URL)" required class="bg-zinc-950 border border-zinc-700 px-4 py-2 rounded-lg text-white text-sm">
                 <button type="submit" class="md:col-span-3 bg-amber-500 hover:bg-amber-400 text-black font-bold py-2 rounded-lg transition">إضافة المنتج للمتجر</button>
             </form>
@@ -99,8 +99,12 @@
                         <button onclick="logout()" class="text-xs text-red-400 hover:text-red-300 font-bold px-2">${t.logoutText}</button>
                     </div>`;
 
-                // إظهار لوحة التحكم لأنك سجلت دخولك
-                adminPanel.classList.remove('hidden');
+                // التحقق من أن المستخدم الحالي هو مالك الموقع فقط
+                if (user.email === 'Felom4481@gmail.com') {
+                    adminPanel.classList.remove('hidden');
+                } else {
+                    adminPanel.classList.add('hidden');
+                }
             } else {
                 authSection.innerHTML = `
                     <button onclick="loginWithGoogle()" class="bg-white text-black text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-zinc-200 transition">
@@ -122,7 +126,6 @@
             fetchProducts();
         }
 
-        // جلب المنتجات من جدول price في Supabase
         async function fetchProducts() {
             const grid = document.getElementById('productsGrid');
             const t = translations[currentLang];
@@ -136,7 +139,7 @@
             }
 
             if (!products || products.length === 0) {
-                grid.innerHTML = '<p class="text-zinc-500 col-span-3 text-center">لا توجد منتجات مضافة حتى الآن. سجل دخولك وأضف أول منتج!</p>';
+                grid.innerHTML = '<p class="text-zinc-500 col-span-3 text-center">لا توجد منتجات مضافة حتى الآن.</p>';
                 return;
             }
 
@@ -151,7 +154,6 @@
                 </div>`).join('');
         }
 
-        // إضافة منتج جديد للجدول
         async function addNewProduct(event) {
             event.preventDefault();
             const name = document.getElementById('prodName').value;
@@ -167,7 +169,7 @@
             } else {
                 alert('تم إضافة المنتج بنجاح!');
                 document.getElementById('addProductForm').reset();
-                fetchProducts(); // إعادة تحميل المنتجات لعرض الجديد
+                fetchProducts();
             }
         }
 
@@ -181,7 +183,6 @@
             alert((currentLang === 'ar' ? 'تم تسجيل طلبك بنجاح يا ' : 'Order placed successfully, ') + (session.user.user_metadata.full_name || session.user.email) + '!');
         }
 
-        // تحميل المنتجات عند فتح الصفحة
         fetchProducts();
     </script>
 </body>
