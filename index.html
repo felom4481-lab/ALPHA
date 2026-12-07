@@ -28,6 +28,19 @@
         </div>
     </nav>
 
+    <!-- Admin Panel (Hidden by default, shows only when logged in) -->
+    <div id="adminPanel" class="hidden bg-zinc-900 border-b border-zinc-800 py-6 px-6">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-xl font-bold mb-4 text-amber-400">لوحة تحكم الأدمن (إضافة منتج جديد)</h2>
+            <form id="addProductForm" onsubmit="addNewProduct(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="text" id="prodName" placeholder="اسم المنتج (مثال: هودي ألفا)" required class="bg-zinc-950 border border-zinc-700 px-4 py-2 rounded-lg text-white text-sm">
+                <input type="text" id="prodPrice" placeholder="السعر (مثال: 850 EGP)" required class="bg-zinc-950 border border-zinc-700 px-4 py-2 rounded-lg text-white text-sm">
+                <input type="text" id="prodImg" placeholder="رابط الصورة (Image URL)" required class="bg-zinc-950 border border-zinc-700 px-4 py-2 rounded-lg text-white text-sm">
+                <button type="submit" class="md:col-span-3 bg-amber-500 hover:bg-amber-400 text-black font-bold py-2 rounded-lg transition">إضافة المنتج للمتجر</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Hero Section -->
     <header class="py-20 px-6 text-center max-w-4xl mx-auto">
         <h1 class="text-5xl md:text-7xl font-black tracking-tight mb-6">BEYOND THE ORDINARY.</h1>
@@ -71,23 +84,30 @@
 
         supabaseClient.auth.onAuthStateChange((event, session) => {
             const authSection = document.getElementById('authSection');
+            const adminPanel = document.getElementById('adminPanel');
             const t = translations[currentLang];
+
             if (session && session.user) {
                 const user = session.user;
                 const name = user.user_metadata.full_name || user.email.split('@')[0];
                 const avatar = user.user_metadata.avatar_url || 'https://ui-avatars.com/api/?name=' + name;
+                
                 authSection.innerHTML = `
                     <div class="flex items-center gap-3 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full">
                         <img src="${avatar}" class="w-7 h-7 rounded-full">
                         <span class="text-sm font-semibold hidden sm:inline">${name}</span>
                         <button onclick="logout()" class="text-xs text-red-400 hover:text-red-300 font-bold px-2">${t.logoutText}</button>
                     </div>`;
+
+                // إظهار لوحة التحكم لأنك سجلت دخولك
+                adminPanel.classList.remove('hidden');
             } else {
                 authSection.innerHTML = `
                     <button onclick="loginWithGoogle()" class="bg-white text-black text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-zinc-200 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"/></svg>
                         <span>${t.loginText}</span>
                     </button>`;
+                adminPanel.classList.add('hidden');
             }
         });
 
@@ -99,27 +119,56 @@
             document.getElementById('langBtn').innerText = t.langBtn;
             document.getElementById('heroSub').innerText = t.heroSub;
             document.getElementById('productsTitle').innerText = t.productsTitle;
-            renderProducts();
+            fetchProducts();
         }
 
-        const sampleProducts = [
-            { id: 1, name_ar: 'هودي ألفا أوفر سايز', name_en: 'ALPHA Oversized Hoodie', price: '850 EGP', img: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500&q=80' },
-            { id: 2, name_ar: 'تيشيرت ستريت أسود', name_en: 'Noir Street Tee', price: '450 EGP', img: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=500&q=80' },
-            { id: 3, name_ar: 'بنطلون كارجو أسود', name_en: 'Tactical Cargo Pants', price: '950 EGP', img: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=500&q=80' }
-        ];
-
-        function renderProducts() {
+        // جلب المنتجات من جدول price في Supabase
+        async function fetchProducts() {
             const grid = document.getElementById('productsGrid');
             const t = translations[currentLang];
-            grid.innerHTML = sampleProducts.map(p => `
+
+            const { data: products, error } = await supabaseClient.from('price').select('*');
+
+            if (error) {
+                console.error('Error fetching products:', error);
+                grid.innerHTML = '<p class="text-zinc-500 col-span-3 text-center">تعذر تحميل المنتجات حالياً.</p>';
+                return;
+            }
+
+            if (!products || products.length === 0) {
+                grid.innerHTML = '<p class="text-zinc-500 col-span-3 text-center">لا توجد منتجات مضافة حتى الآن. سجل دخولك وأضف أول منتج!</p>';
+                return;
+            }
+
+            grid.innerHTML = products.map(p => `
                 <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden group">
-                    <div class="h-72 overflow-hidden"><img src="${p.img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"></div>
+                    <div class="h-72 overflow-hidden"><img src="${p.image_url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"></div>
                     <div class="p-5">
-                        <h3 class="text-lg font-bold mb-1">${currentLang === 'ar' ? p.name_ar : p.name_en}</h3>
-                        <p class="text-zinc-400 font-semibold mb-4">${p.price}</p>
-                        <button onclick="orderProduct('${currentLang === 'ar' ? p.name_ar : p.name_en}')" class="w-full bg-white text-black font-bold py-2.5 rounded-lg hover:bg-zinc-200 transition">${t.buyBtn}</button>
+                        <h3 class="text-lg font-bold mb-1">${p.name}</h3>
+                        <p class="text-zinc-400 font-semibold mb-4">${p.price} EGP</p>
+                        <button onclick="orderProduct('${p.name}')" class="w-full bg-white text-black font-bold py-2.5 rounded-lg hover:bg-zinc-200 transition">${t.buyBtn}</button>
                     </div>
                 </div>`).join('');
+        }
+
+        // إضافة منتج جديد للجدول
+        async function addNewProduct(event) {
+            event.preventDefault();
+            const name = document.getElementById('prodName').value;
+            const price = document.getElementById('prodPrice').value;
+            const image_url = document.getElementById('prodImg').value;
+
+            const { error } = await supabaseClient
+                .from('price')
+                .insert([{ name, price, image_url }]);
+
+            if (error) {
+                alert('حدث خطأ أثناء الإضافة: ' + error.message);
+            } else {
+                alert('تم إضافة المنتج بنجاح!');
+                document.getElementById('addProductForm').reset();
+                fetchProducts(); // إعادة تحميل المنتجات لعرض الجديد
+            }
         }
 
         async function orderProduct(productName) {
@@ -132,7 +181,8 @@
             alert((currentLang === 'ar' ? 'تم تسجيل طلبك بنجاح يا ' : 'Order placed successfully, ') + (session.user.user_metadata.full_name || session.user.email) + '!');
         }
 
-        renderProducts();
+        // تحميل المنتجات عند فتح الصفحة
+        fetchProducts();
     </script>
 </body>
 </html>
