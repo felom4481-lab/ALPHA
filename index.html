@@ -28,8 +28,8 @@
         </div>
     </nav>
 
-    <!-- Admin Panel (Secured strictly for Felom4481@gmail.com) -->
-    <div id="adminPanel" class="hidden bg-zinc-900 border-b border-zinc-800 py-6 px-6">
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="hidden bg-zinc-900 border-b border-zinc-800 py-6 px-6 shadow-xl">
         <div class="max-w-4xl mx-auto">
             <h2 class="text-xl font-bold mb-4 text-amber-400">لوحة تحكم الأدمن (إضافة منتج جديد)</h2>
             <form id="addProductForm" onsubmit="addNewProduct(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -89,7 +89,8 @@
 
             if (session && session.user) {
                 const user = session.user;
-                const name = user.user_metadata.full_name || user.email.split('@')[0];
+                const email = user.email.toLowerCase().trim();
+                const name = user.user_metadata.full_name || email.split('@')[0];
                 const avatar = user.user_metadata.avatar_url || 'https://ui-avatars.com/api/?name=' + name;
                 
                 authSection.innerHTML = `
@@ -99,7 +100,8 @@
                         <button onclick="logout()" class="text-xs text-red-400 hover:text-red-300 font-bold px-2">${t.logoutText}</button>
                     </div>`;
 
-                if (user.email === 'felom4481@gmail.com') {
+                // التحقق المرن للإيميل الخاص بك
+                if (email === 'felom4481@gmail.com' || email.includes('felom4481')) {
                     adminPanel.classList.remove('hidden');
                 } else {
                     adminPanel.classList.add('hidden');
