@@ -141,7 +141,7 @@ Premium streetwear. Timeless attitude.</h1>
                         <span id="modal-original-price" class="text-sm text-gray-400 line-through"></span>
                         <span id="modal-discount-badge" class="bg-black text-white text-[10px] font-bold px-2 py-0.5 rounded hidden"></span>
                     </div>
-                    
+
                     <div class="mt-6">
                         <label class="block text-xs font-bold uppercase mb-2"><span data-i18n="color_label">Select Color</span> (<span id="selected-color-name" class="text-gray-500"></span>):</label>
                         <div id="modal-colors" class="flex flex-wrap gap-2.5"></div>
@@ -183,11 +183,11 @@ Premium streetwear. Timeless attitude.</h1>
         </div>
     </div>
 
-    <!-- Secret Seller Admin Studio (Exact Original Design) -->
+    <!-- Secret Seller Admin Studio -->
     <div id="seller-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
         <div class="bg-white text-black w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-xl p-6 shadow-2xl relative">
             <button type="button" onclick="closeSellerModal()" class="absolute top-4 right-4 font-bold text-lg p-2 bg-gray-100 rounded-full hover:bg-black hover:text-white transition-colors">✕</button>
-            
+
             <div id="seller-login-view" class="max-w-md mx-auto py-12 text-center">
                 <h3 class="text-2xl font-black mb-2 uppercase">ALPHA Secret Seller Studio</h3>
                 <p class="text-xs text-gray-500 mb-6">Enter admin passcode to access analytics & studio (default: 1234)</p>
@@ -204,12 +204,11 @@ Premium streetwear. Timeless attitude.</h1>
                     <button type="button" onclick="logoutSeller()" class="text-xs underline font-bold px-4 py-2 bg-gray-100 rounded">Logout</button>
                 </div>
 
-                <!-- Store Customization (Hero Title, Announcement & Image Settings) -->
                 <div class="bg-neutral-50 p-6 rounded-xl border border-black/10 space-y-4">
                     <h4 class="font-bold text-base uppercase">Store Front Settings (Hero Content & Banner)</h4>
-                    
+
                     <div>
-                        <label class="block text-xs font-bold uppercase mb-1">Top Announcement Text (شريط الإعلانات المتحرك العلوي)</label>
+                        <label class="block text-xs font-bold uppercase mb-1">Top Announcement Text</label>
                         <div class="flex gap-2">
                             <input type="text" id="admin-announcement-input" placeholder="Announcement text..." class="flex-1 border border-black/20 p-2.5 rounded bg-white text-xs">
                             <button type="button" onclick="updateAnnouncementText()" class="bg-black text-white font-bold px-4 py-2 uppercase text-xs rounded hover:bg-neutral-800">Update</button>
@@ -217,7 +216,7 @@ Premium streetwear. Timeless attitude.</h1>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase mb-1">Hero Main Title (العنوان الرئيسي في الجزء الأسود)</label>
+                        <label class="block text-xs font-bold uppercase mb-1">Hero Main Title</label>
                         <div class="flex gap-2">
                             <textarea id="admin-hero-title-input" rows="3" placeholder="Main title..." class="flex-1 border border-black/20 p-2.5 rounded bg-white text-xs"></textarea>
                             <button type="button" onclick="updateHeroMainTitle()" class="bg-black text-white font-bold px-4 py-2 uppercase text-xs rounded hover:bg-neutral-800">Update Title</button>
@@ -232,14 +231,14 @@ Premium streetwear. Timeless attitude.</h1>
                             <input type="file" id="admin-hero-file" accept="image/*" class="w-full border border-black/20 p-2 rounded bg-white text-xs">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase mb-1">Image Fit Mode (Crop / Fill)</label>
+                            <label class="block text-xs font-bold uppercase mb-1">Image Fit Mode</label>
                             <select id="admin-hero-fit" class="w-full border border-black/20 p-2.5 rounded bg-white text-xs font-bold">
                                 <option value="object-cover" selected>Cover (Crop to fill frame)</option>
                                 <option value="object-contain">Contain (Show whole image)</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase mb-1">Focus Part (Crop Position)</label>
+                            <label class="block text-xs font-bold uppercase mb-1">Focus Part</label>
                             <select id="admin-hero-position" class="w-full border border-black/20 p-2.5 rounded bg-white text-xs font-bold">
                                 <option value="center center">Center (Middle)</option>
                                 <option value="top center">Top Part (Upper)</option>
@@ -252,7 +251,6 @@ Premium streetwear. Timeless attitude.</h1>
                     <button type="button" onclick="uploadHeroImageFile()" class="w-full bg-black text-white font-bold px-6 py-3 uppercase text-xs rounded hover:bg-neutral-800">Apply & Update Hero Banner</button>
                 </div>
 
-                <!-- Analytics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-neutral-50 p-4 rounded-lg border border-black/10">
                         <span class="text-xs font-mono text-gray-500 uppercase">Total Sold Pieces</span>
@@ -272,7 +270,6 @@ Premium streetwear. Timeless attitude.</h1>
                     </div>
                 </div>
 
-                <!-- Charts Section -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bg-white p-4 rounded-lg border border-black/10">
                         <h4 class="font-bold text-sm uppercase mb-4">Sales Over Time</h4>
@@ -284,10 +281,9 @@ Premium streetwear. Timeless attitude.</h1>
                     </div>
                 </div>
 
-                <!-- Product Creator -->
                 <div class="bg-neutral-50 p-6 rounded-xl border border-black/10 space-y-6">
                     <h4 class="font-bold text-base uppercase">Product Creator (Multi-Color Images & Stock Control)</h4>
-                    
+
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                         <input type="text" id="p-name" placeholder="Product Name" class="border border-black/20 p-3 rounded bg-white">
                         <select id="p-cat" class="border border-black/20 p-3 rounded bg-white">
@@ -301,7 +297,6 @@ Premium streetwear. Timeless attitude.</h1>
                         </div>
                     </div>
 
-                    <!-- Color Variants Builder -->
                     <div class="bg-white p-4 rounded-lg border border-black/10 space-y-3">
                         <div class="flex justify-between items-center">
                             <label class="text-xs font-bold uppercase">1. Color Variants & Images:</label>
@@ -310,7 +305,6 @@ Premium streetwear. Timeless attitude.</h1>
                         <div id="color-variants-container" class="space-y-3"></div>
                     </div>
 
-                    <!-- Sizes & Availability Builder -->
                     <div class="bg-white p-4 rounded-lg border border-black/10 space-y-3">
                         <label class="block text-xs font-bold uppercase">2. Sizes & Stock Control:</label>
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs" id="sizes-builder-grid"></div>
@@ -322,7 +316,6 @@ Premium streetwear. Timeless attitude.</h1>
                     </div>
                 </div>
 
-                <!-- Drafts & Active Products Management -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="border border-black/10 p-4 rounded-lg bg-white">
                         <h4 class="font-bold text-sm uppercase mb-3 text-neutral-600">Drafts</h4>
@@ -334,7 +327,6 @@ Premium streetwear. Timeless attitude.</h1>
                     </div>
                 </div>
 
-                <!-- Customer Orders & Private Customer Chats Admin -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="border border-black/10 p-4 rounded-lg bg-white">
                         <h4 class="font-bold text-sm uppercase mb-3">Customer Orders & Returns</h4>
@@ -451,19 +443,19 @@ Premium streetwear. Timeless attitude.</h1>
                 hero_title: storeSettings.heroTitleAr,
                 shop: "المتجر",
                 about: "عن ألفا",
-                about_desc: "ألفا تقدم أزياء شارع عملية بخامات ثقيلة وقصّات دقيقة تناسب الاستخدام اليومي.",
-                new_drop: "تشكيلة جديدة 2026",
-                explore_btn: "استكشف التشكيلة",
+                about_desc: "تقدم ألفا أزياء شارع عصرية بخامات ثقيلة تمنحك حرية الحركة وتصميماً نظيفاً وراحة تدوم.",
+                new_drop: "مجموعة 2026 الجديدة",
+                explore_btn: "اكتشف التشكيلة",
                 catalog_title: "جميع المنتجات",
-                catalog_subtitle: "اختر القطعة المناسبة وحدد اللون والمقاس.",
+                catalog_subtitle: "اختر القطعة المفضلة لديك وحدد اللون والمقاس.",
                 cart_title: "حقيبة التسوق",
-                subtotal: "الإجمالي الفرعي",
+                subtotal: "المجموع الفرعي",
                 checkout_btn: "إتمام الطلب",
                 out_of_stock_badge: "نفدت الكمية",
                 color_label: "اختر اللون",
                 size_label: "اختر المقاس",
                 add_to_bag: "أضف إلى الحقيبة",
-                sold_out_btn: "نفدت الكمية",
+                sold_out_btn: "غير متوفر",
                 size_sold_out_btn: "المقاس غير متاح",
                 login_btn: "دخول",
                 logout_btn: "خروج",
@@ -471,14 +463,14 @@ Premium streetwear. Timeless attitude.</h1>
                 cat_hoodies: "هوديز",
                 cat_tshirts: "تيشيرتات",
                 cat_pants: "بناطيل",
-                auth_title: "تسجيل الدخول إلى ALPHA",
-                auth_desc: "سجل دخولك بحساب جوجل لمزامنة سلتك ومحادثتك الخاصة وفتح لوحة الإدارة.",
+                auth_title: "تسجيل الدخول إلى ألفا",
+                auth_desc: "سجل الدخول بحساب جوجل لمزامنة السلة والمحادثات واستوديو الإدارة.",
                 complete_order_title: "إتمام طلبك",
                 order_name: "الاسم الكامل",
                 order_phone: "رقم الهاتف",
-                order_address: "العنوان / المدينة",
+                order_address: "عنوان الشحن / المدينة",
                 place_order_btn: "تأكيد الطلب (الدفع عند الاستلام)",
-                support_title: "دعم ALPHA المباشر",
+                support_title: "دعم ألفا المباشر",
                 chat_placeholder: "اكتب رسالتك...",
                 send_btn: "إرسال"
             }
@@ -491,55 +483,12 @@ Premium streetwear. Timeless attitude.</h1>
             localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
         }
 
-        function normalizeProductRow(row) {
-            let meta = {};
-            if (typeof row.description === 'string' && row.description.trim().startsWith('{')) {
-                try { meta = JSON.parse(row.description); } catch (_) {}
-            }
-
-            const rawPrice = Number(row.price) || 0;
-            const colors = Array.isArray(meta.colors) && meta.colors.length
-                ? meta.colors
-                : [{
-                    name: meta.colorName || "Black",
-                    hex: meta.colorHex || "#111111",
-                    img: row.image_url || "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
-                }];
-
-            const sizes = meta.sizes && typeof meta.sizes === 'object'
-                ? meta.sizes
-                : { S: true, M: true, L: true, XL: true };
-
-            return {
-                id: row.id,
-                name: row.name || "ALPHA Piece",
-                category: meta.category || "Hoodies",
-                price: meta.originalPrice ? Number(meta.originalPrice) : rawPrice,
-                salePrice: meta.salePrice ? Number(meta.salePrice) : null,
-                isDraft: Boolean(row.is_draft ?? meta.isDraft ?? false),
-                outOfStock: Boolean(meta.outOfStock ?? false),
-                visits: Number(meta.visits ?? 0),
-                colors,
-                sizes,
-                _rawRow: row
-            };
-        }
-
-        async function fetchProductsFromSupabase() {
-            const { data, error } = await supabaseClient
-                .from('price')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (!error && Array.isArray(data)) {
-                products = data.map(normalizeProductRow);
-            }
-            renderProducts();
-            if (isOwnerAuthenticated) renderSellerDashboard();
-        }
-
         function applyTranslations() {
-            const dict = translations[currentLang];
+            translations.en.announcement = storeSettings.announcementEn;
+            translations.ar.announcement = storeSettings.announcementAr;
+            translations.en.hero_title = storeSettings.heroTitleEn;
+            translations.ar.hero_title = storeSettings.heroTitleAr;
+
             document.documentElement.lang = currentLang;
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
             document.body.classList.toggle('rtl', currentLang === 'ar');
@@ -547,29 +496,31 @@ Premium streetwear. Timeless attitude.</h1>
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (dict[key] !== undefined) el.textContent = dict[key];
+                if (translations[currentLang][key] !== undefined) {
+                    el.textContent = translations[currentLang][key];
+                }
             });
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
                 const key = el.getAttribute('data-i18n-placeholder');
-                if (dict[key] !== undefined) el.placeholder = dict[key];
+                if (translations[currentLang][key] !== undefined) {
+                    el.placeholder = translations[currentLang][key];
+                }
             });
             updateAuthUI();
+            renderProducts();
+            renderCart();
         }
 
         function toggleLanguage() {
             currentLang = currentLang === 'en' ? 'ar' : 'en';
             applyTranslations();
-            renderProducts();
-            renderCart();
         }
 
         function applyHeroSettings() {
             const img = document.getElementById('hero-img');
             img.src = storeSettings.heroImg;
-            img.className = `w-full h-full ${storeSettings.heroFit} opacity-80 transition-all duration-300`;
-            img.style.objectPosition = storeSettings.heroPos;
-            document.getElementById('hero-main-title').textContent = currentLang === 'ar' ? storeSettings.heroTitleAr : storeSettings.heroTitleEn;
-            document.getElementById('announcement-text').textContent = currentLang === 'ar' ? storeSettings.announcementAr : storeSettings.announcementEn;
+            img.className = `w-full h-full ${storeSettings.heroFit || 'object-cover'} opacity-80 transition-all duration-300`;
+            img.style.objectPosition = storeSettings.heroPos || 'center center';
         }
 
         function updateAnnouncementText() {
@@ -578,8 +529,7 @@ Premium streetwear. Timeless attitude.</h1>
             storeSettings.announcementEn = val;
             storeSettings.announcementAr = val;
             saveLocal();
-            applyHeroSettings();
-            alert('Announcement updated!');
+            applyTranslations();
         }
 
         function updateHeroMainTitle() {
@@ -588,8 +538,7 @@ Premium streetwear. Timeless attitude.</h1>
             storeSettings.heroTitleEn = val;
             storeSettings.heroTitleAr = val;
             saveLocal();
-            applyHeroSettings();
-            alert('Hero title updated!');
+            applyTranslations();
         }
 
         function uploadHeroImageFile() {
@@ -599,24 +548,115 @@ Premium streetwear. Timeless attitude.</h1>
 
             if (fileInput.files && fileInput.files[0]) {
                 const reader = new FileReader();
-                reader.onload = (e) => {
+                reader.onload = function (e) {
                     storeSettings.heroImg = e.target.result;
                     saveLocal();
                     applyHeroSettings();
-                    alert('Hero banner updated!');
                 };
                 reader.readAsDataURL(fileInput.files[0]);
             } else {
                 saveLocal();
                 applyHeroSettings();
-                alert('Hero display settings updated!');
+            }
+        }
+
+        function updateAuthUI() {
+            const btn = document.getElementById('auth-btn');
+            const nameSpan = document.getElementById('user-display-name');
+            if (currentUser) {
+                btn.textContent = translations[currentLang].logout_btn;
+                nameSpan.textContent = currentUser.email || '';
+                nameSpan.classList.remove('hidden');
+            } else {
+                btn.textContent = translations[currentLang].login_btn;
+                nameSpan.classList.add('hidden');
+            }
+        }
+
+        function handleAuthButtonClick() {
+            if (currentUser) {
+                supabaseClient.auth.signOut().then(() => {
+                    currentUser = null;
+                    updateAuthUI();
+                });
+            } else {
+                document.getElementById('auth-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        async function loginWithGoogle() {
+            await supabaseClient.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo: window.location.origin }
+            });
+        }
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            currentUser = session?.user || null;
+            updateAuthUI();
+        });
+
+        function normalizeProduct(row) {
+            let meta = {};
+            try {
+                meta = row.description ? JSON.parse(row.description) : {};
+            } catch (_) {
+                meta = { note: row.description || '' };
+            }
+            const variants = Array.isArray(meta.variants) && meta.variants.length
+                ? meta.variants
+                : [{ name: 'Black', hex: '#111111', img: row.image_url || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' }];
+
+            const sizes = meta.sizes && typeof meta.sizes === 'object'
+                ? meta.sizes
+                : { S: true, M: true, L: true, XL: true };
+
+            const origPrice = Number(meta.price ?? row.price ?? 0);
+            const salePrice = meta.salePrice ? Number(meta.salePrice) : null;
+
+            return {
+                id: row.id,
+                name: row.name || 'Product',
+                category: row.category || 'Hoodies',
+                price: origPrice,
+                salePrice: salePrice,
+                image_url: variants[0].img,
+                variants,
+                sizes,
+                isDraft: Boolean(row.is_draft ?? meta.isDraft ?? false),
+                outOfStock: Boolean(meta.outOfStock ?? false),
+                visits: Number(meta.visits ?? 0),
+                _rawRow: row,
+                _meta: meta
+            };
+        }
+
+        async function fetchProductsFromSupabase() {
+            const { data, error } = await supabaseClient
+                .from('price')
+                .select('*')
+                .order('id', { ascending: false });
+
+            if (error) {
+                console.error('Error fetching products:', error);
+                return;
+            }
+            products = (data || []).map(normalizeProduct);
+            renderProducts();
+            if (isOwnerAuthenticated) {
+                renderSellerDashboard();
             }
         }
 
         function filterCategory(cat) {
             activeCategory = cat;
             document.querySelectorAll('.category-btn').forEach(btn => {
-                const isMatch = btn.getAttribute('onclick')?.includes(`'${cat}'`);
+                const isMatch = btn.textContent.trim().toLowerCase() === cat.toLowerCase() ||
+                    (cat === 'All' && btn.getAttribute('data-i18n') === 'cat_all');
                 btn.classList.toggle('bg-black', isMatch);
                 btn.classList.toggle('text-white', isMatch);
                 btn.classList.toggle('bg-gray-100', !isMatch);
@@ -627,119 +667,126 @@ Premium streetwear. Timeless attitude.</h1>
 
         function renderProducts() {
             const grid = document.getElementById('product-grid');
-            const published = products.filter(p => !p.isDraft && (activeCategory === 'All' || p.category === activeCategory));
+            const filtered = products.filter(p => !p.isDraft && (activeCategory === 'All' || p.category === activeCategory));
 
-            if (published.length === 0) {
-                grid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-12">${currentLang === 'ar' ? 'لا توجد منتجات في هذا القسم حالياً.' : 'No products in this category.'}</p>`;
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p class="text-gray-400 col-span-full text-center py-10">No products available.</p>`;
                 return;
             }
 
-            grid.innerHTML = published.map(p => {
-                const firstColor = (p.colors && p.colors[0]) || { img: '' };
+            grid.innerHTML = filtered.map(p => {
                 const displayPrice = p.salePrice || p.price;
-                const discountPct = p.salePrice && p.price > p.salePrice ? Math.round(((p.price - p.salePrice) / p.price) * 100) : 0;
+                const hasSale = p.salePrice && p.salePrice < p.price;
+                const swatches = p.variants.map(v =>
+                    `<span class="w-3.5 h-3.5 rounded-full border border-black/30 inline-block" style="background:${v.hex || '#111'}" title="${v.name}"></span>`
+                ).join('');
 
                 return `
-                    <div onclick="openProductModal('${p.id}')" class="group cursor-pointer border border-black/10 rounded-lg overflow-hidden bg-white hover:border-black transition-all">
+                    <div onclick="openProductModal('${p.id}')" class="group cursor-pointer border border-black/10 rounded-lg overflow-hidden bg-white hover:shadow-xl transition-all">
                         <div class="relative h-80 bg-gray-100 overflow-hidden">
-                            <img src="${firstColor.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            ${p.outOfStock ? `<div class="absolute inset-0 bg-black/65 text-white flex items-center justify-center font-black text-xs uppercase tracking-widest">${translations[currentLang].out_of_stock_badge}</div>` : ''}
-                            ${discountPct > 0 && !p.outOfStock ? `<span class="absolute top-3 left-3 bg-black text-white text-[10px] font-bold px-2 py-1 rounded">-${discountPct}%</span>` : ''}
+                            <img src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            ${p.outOfStock ? `<div class="absolute inset-0 bg-black/60 text-white font-black text-xs uppercase flex items-center justify-center tracking-widest">${translations[currentLang].out_of_stock_badge}</div>` : ''}
                         </div>
-                        <div class="p-4">
-                            <span class="text-[11px] font-mono text-gray-400 uppercase">${p.category}</span>
-                            <h3 class="font-bold text-base mt-0.5">${p.name}</h3>
-                            <div class="flex items-center gap-2 mt-2">
+                        <div class="p-4 space-y-2">
+                            <div class="text-[11px] font-mono text-gray-500 uppercase">${p.category}</div>
+                            <h3 class="font-bold text-base truncate">${p.name}</h3>
+                            <div class="flex items-center gap-2">
                                 <span class="font-black text-sm">${displayPrice} EGP</span>
-                                ${p.salePrice ? `<span class="text-xs text-gray-400 line-through">${p.price} EGP</span>` : ''}
+                                ${hasSale ? `<span class="text-xs text-gray-400 line-through">${p.price} EGP</span>` : ''}
                             </div>
-                            <div class="flex items-center gap-1.5 mt-3">
-                                ${(p.colors || []).map(c => `<span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background:${c.hex || '#111'}" title="${c.name}"></span>`).join('')}
-                            </div>
+                            <div class="flex items-center gap-1.5 pt-1">${swatches}</div>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function openProductModal(id) {
+        async function openProductModal(id) {
             const prod = products.find(p => String(p.id) === String(id));
             if (!prod) return;
-            prod.visits = (prod.visits || 0) + 1;
-            storeSettings.visits = (storeSettings.visits || 0) + 1;
-            saveLocal();
-
             activeModalProduct = prod;
             selectedColorIndex = 0;
-            const availableSize = SIZES_LIST.find(s => prod.sizes && prod.sizes[s]);
-            selectedSize = availableSize || null;
+            selectedSize = SIZES_LIST.find(s => prod.sizes[s] !== false) || null;
 
-            document.getElementById('modal-category').textContent = prod.category;
-            document.getElementById('modal-title').textContent = prod.name;
-            renderModalDetails();
+            prod.visits = (prod.visits || 0) + 1;
+            await updateProductMeta(prod, m => { m.visits = prod.visits; }, false);
+
+            updateProductModalUI();
             document.getElementById('product-modal').classList.remove('hidden');
         }
 
-        function renderModalDetails() {
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+            activeModalProduct = null;
+        }
+
+        function updateProductModalUI() {
             const p = activeModalProduct;
             if (!p) return;
-            const colors = p.colors && p.colors.length ? p.colors : [{ name: "Default", hex: "#111111", img: "" }];
-            const currentColor = colors[selectedColorIndex] || colors[0];
+            const variant = p.variants[selectedColorIndex] || p.variants[0];
+            const displayPrice = p.salePrice || p.price;
+            const hasSale = p.salePrice && p.salePrice < p.price;
 
-            document.getElementById('modal-img').src = currentColor.img;
-            document.getElementById('selected-color-name').textContent = currentColor.name;
+            document.getElementById('modal-img').src = variant.img || p.image_url;
+            document.getElementById('modal-category').textContent = p.category;
+            document.getElementById('modal-title').textContent = p.name;
+            document.getElementById('modal-price').textContent = `${displayPrice} EGP`;
+            document.getElementById('modal-original-price').textContent = hasSale ? `${p.price} EGP` : '';
 
-            const activePrice = p.salePrice || p.price;
-            document.getElementById('modal-price').textContent = `${activePrice} EGP`;
-            const origEl = document.getElementById('modal-original-price');
-            const badgeEl = document.getElementById('modal-discount-badge');
-            if (p.salePrice && p.price > p.salePrice) {
-                origEl.textContent = `${p.price} EGP`;
-                origEl.classList.remove('hidden');
-                badgeEl.textContent = `-${Math.round(((p.price - p.salePrice) / p.price) * 100)}%`;
-                badgeEl.classList.remove('hidden');
+            const badge = document.getElementById('modal-discount-badge');
+            if (hasSale) {
+                const pct = Math.round(((p.price - p.salePrice) / p.price) * 100);
+                badge.textContent = `-${pct}%`;
+                badge.classList.remove('hidden');
             } else {
-                origEl.classList.add('hidden');
-                badgeEl.classList.add('hidden');
+                badge.classList.add('hidden');
             }
 
-            document.getElementById('modal-colors').innerHTML = colors.map((c, idx) => `
-                <button type="button" onclick="selectModalColor(${idx})" class="w-8 h-8 rounded-full border-2 ${idx === selectedColorIndex ? 'border-black scale-110 ring-2 ring-black/20' : 'border-gray-300'}" style="background:${c.hex || '#111'}" title="${c.name}"></button>
+            document.getElementById('selected-color-name').textContent = variant.name;
+
+            document.getElementById('modal-colors').innerHTML = p.variants.map((v, idx) => `
+                <button type="button" onclick="selectModalColor(${idx})"
+                    class="w-7 h-7 rounded-full border-2 transition-transform ${idx === selectedColorIndex ? 'border-black scale-110 ring-2 ring-black/20' : 'border-black/20'}"
+                    style="background:${v.hex || '#111'}" title="${v.name}"></button>
             `).join('');
 
             document.getElementById('modal-sizes').innerHTML = SIZES_LIST.map(sz => {
-                const inStock = !p.outOfStock && p.sizes && p.sizes[sz];
-                const isSelected = selectedSize === sz && inStock;
+                const available = p.sizes[sz] !== false;
+                const active = selectedSize === sz && available;
                 return `
-                    <button type="button" ${!inStock ? 'disabled' : `onclick="selectModalSize('${sz}')"`}
-                        class="px-3.5 py-1.5 text-xs font-bold rounded border ${!inStock ? 'bg-gray-100 text-gray-300 border-gray-200 line-through cursor-not-allowed' : isSelected ? 'bg-black text-white border-black' : 'bg-white text-black border-black/20 hover:border-black'}">
-                        ${sz}
-                    </button>
+                    <button type="button" ${!available ? 'disabled' : `onclick="selectModalSize('${sz}')"`}
+                        class="px-3.5 py-1.5 text-xs font-bold border rounded ${
+                            !available
+                                ? 'bg-gray-100 text-gray-300 border-gray-200 line-through cursor-not-allowed'
+                                : active
+                                    ? 'bg-black text-white border-black'
+                                    : 'bg-white text-black border-black/20 hover:border-black'
+                        }">${sz}</button>
                 `;
             }).join('');
 
             const banner = document.getElementById('stock-status-banner');
-            const addBtn = document.getElementById('add-to-bag-btn');
             const outBadge = document.getElementById('modal-img-out-badge');
+            const addBtn = document.getElementById('add-to-bag-btn');
 
             if (p.outOfStock) {
                 outBadge.classList.remove('hidden');
-                banner.className = "mt-5 p-2.5 rounded text-xs font-bold text-center border bg-red-50 text-red-700 border-red-200";
-                banner.textContent = currentLang === 'ar' ? 'هذا المنتج غير متوفر حالياً' : 'This product is currently out of stock.';
+                banner.textContent = translations[currentLang].sold_out_btn;
+                banner.className = 'mt-5 p-2.5 rounded text-xs font-bold text-center border border-red-200 bg-red-50 text-red-700';
                 addBtn.disabled = true;
                 addBtn.textContent = translations[currentLang].sold_out_btn;
                 addBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            } else if (!selectedSize) {
+            } else if (!selectedSize || p.sizes[selectedSize] === false) {
                 outBadge.classList.add('hidden');
-                banner.className = "mt-5 p-2.5 rounded text-xs font-bold text-center border bg-amber-50 text-amber-800 border-amber-200";
-                banner.textContent = currentLang === 'ar' ? 'جميع المقاسات نفدت' : 'All sizes are currently sold out.';
+                banner.textContent = translations[currentLang].size_sold_out_btn;
+                banner.className = 'mt-5 p-2.5 rounded text-xs font-bold text-center border border-amber-200 bg-amber-50 text-amber-800';
                 addBtn.disabled = true;
                 addBtn.textContent = translations[currentLang].size_sold_out_btn;
                 addBtn.classList.add('opacity-50', 'cursor-not-allowed');
             } else {
                 outBadge.classList.add('hidden');
-                banner.className = "mt-5 p-2.5 rounded text-xs font-bold text-center border bg-emerald-50 text-emerald-700 border-emerald-200";
-                banner.textContent = currentLang === 'ar' ? `متوفر للشحن الفوري - مقاس ${selectedSize}` : `In Stock & Ready to Ship - Size ${selectedSize}`;
+                banner.textContent = `${variant.name} • ${selectedSize}`;
+                banner.className = 'mt-5 p-2.5 rounded text-xs font-bold text-center border border-emerald-200 bg-emerald-50 text-emerald-800';
                 addBtn.disabled = false;
                 addBtn.textContent = translations[currentLang].add_to_bag;
                 addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
@@ -748,36 +795,32 @@ Premium streetwear. Timeless attitude.</h1>
 
         function selectModalColor(idx) {
             selectedColorIndex = idx;
-            renderModalDetails();
+            updateProductModalUI();
         }
 
         function selectModalSize(sz) {
             selectedSize = sz;
-            renderModalDetails();
-        }
-
-        function closeProductModal() {
-            document.getElementById('product-modal').classList.add('hidden');
-            activeModalProduct = null;
+            updateProductModalUI();
         }
 
         function confirmAddToCart() {
-            if (!activeModalProduct || activeModalProduct.outOfStock || !selectedSize) return;
-            const colorObj = (activeModalProduct.colors && activeModalProduct.colors[selectedColorIndex]) || { name: "Default", img: "" };
-            const unitPrice = activeModalProduct.salePrice || activeModalProduct.price;
+            const p = activeModalProduct;
+            if (!p || p.outOfStock || !selectedSize) return;
+            const variant = p.variants[selectedColorIndex] || p.variants[0];
+            const unitPrice = p.salePrice || p.price;
 
-            const existing = cart.find(item => String(item.productId) === String(activeModalProduct.id) && item.color === colorObj.name && item.size === selectedSize);
+            const existing = cart.find(i => String(i.productId) === String(p.id) && i.color === variant.name && i.size === selectedSize);
             if (existing) {
                 existing.qty += 1;
             } else {
                 cart.push({
-                    productId: activeModalProduct.id,
-                    name: activeModalProduct.name,
-                    price: unitPrice,
-                    color: colorObj.name,
+                    productId: p.id,
+                    name: p.name,
+                    color: variant.name,
                     size: selectedSize,
-                    img: colorObj.img,
-                    qty: 1
+                    price: unitPrice,
+                    qty: 1,
+                    img: variant.img || p.image_url
                 });
             }
             saveLocal();
@@ -788,7 +831,6 @@ Premium streetwear. Timeless attitude.</h1>
 
         function toggleCart() {
             document.getElementById('cart-drawer').classList.toggle('hidden');
-            renderCart();
         }
 
         function renderCart() {
@@ -796,34 +838,35 @@ Premium streetwear. Timeless attitude.</h1>
             const countEl = document.getElementById('cart-count');
             const subtotalEl = document.getElementById('cart-subtotal');
 
-            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-            const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            const totalQty = cart.reduce((s, i) => s + (i.qty || 1), 0);
+            const subtotal = cart.reduce((s, i) => s + ((i.price || 0) * (i.qty || 1)), 0);
+
             countEl.textContent = totalQty;
             subtotalEl.textContent = `${subtotal} EGP`;
 
             if (cart.length === 0) {
-                container.innerHTML = `<p class="text-center text-gray-400 text-xs py-12">${currentLang === 'ar' ? 'حقيبة التسوق فارغة' : 'Your shopping bag is empty.'}</p>`;
+                container.innerHTML = `<p class="text-gray-400 text-sm text-center py-10">Bag is empty.</p>`;
                 return;
             }
 
             container.innerHTML = cart.map((item, idx) => `
-                <div class="flex gap-3 border-b border-black/10 pb-3">
-                    <img src="${item.img}" alt="${item.name}" class="w-16 h-20 object-cover rounded bg-gray-100">
-                    <div class="flex-1">
-                        <h4 class="font-bold text-xs">${item.name}</h4>
-                        <p class="text-[11px] text-gray-500">${item.color} • ${item.size}</p>
-                        <p class="font-bold text-xs mt-1">${item.price} EGP</p>
-                        <div class="flex items-center gap-2 mt-2">
-                            <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 border border-black/20 rounded text-xs font-bold">-</button>
-                            <span class="text-xs font-bold">${item.qty}</span>
-                            <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 border border-black/20 rounded text-xs font-bold">+</button>
-                        </div>
+                <div class="flex gap-3 border border-black/10 p-3 rounded-lg items-center">
+                    <img src="${item.img}" alt="${item.name}" class="w-16 h-16 object-cover rounded bg-gray-100">
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-sm truncate">${item.name}</div>
+                        <div class="text-xs text-gray-500">${item.color} • ${item.size}</div>
+                        <div class="text-xs font-bold mt-1">${item.price * item.qty} EGP</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 border border-black/20 rounded font-bold">-</button>
+                        <span class="text-xs font-bold px-1">${item.qty}</span>
+                        <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 border border-black/20 rounded font-bold">+</button>
                     </div>
                 </div>
             `).join('');
         }
 
-        function updateCartQty(idx, delta) {
+        function changeCartQty(idx, delta) {
             if (!cart[idx]) return;
             cart[idx].qty += delta;
             if (cart[idx].qty <= 0) cart.splice(idx, 1);
@@ -833,10 +876,7 @@ Premium streetwear. Timeless attitude.</h1>
 
         function openCheckout() {
             if (cart.length === 0) return;
-            toggleCart();
-            if (currentUser) {
-                document.getElementById('order-name').value = currentUser.name || '';
-            }
+            document.getElementById('cart-drawer').classList.add('hidden');
             document.getElementById('checkout-modal').classList.remove('hidden');
         }
 
@@ -844,130 +884,13 @@ Premium streetwear. Timeless attitude.</h1>
             document.getElementById('checkout-modal').classList.add('hidden');
         }
 
-        function submitOrder(e) {
-            e.preventDefault();
-            const name = document.getElementById('order-name').value.trim();
-            const phone = document.getElementById('order-phone').value.trim();
-            const address = document.getElementById('order-address').value.trim();
-            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            const itemsCount = cart.reduce((s, i) => s + i.qty, 0);
-
-            orders.unshift({
-                id: 'ORD-' + Date.now().toString().slice(-5),
-                name,
-                phone,
-                address,
-                total,
-                itemsCount,
-                items: [...cart],
-                status: 'Confirmed',
-                date: new Date().toLocaleDateString()
-            });
-
-            cart = [];
-            saveLocal();
-            renderCart();
-            closeCheckout();
-            alert(currentLang === 'ar' ? 'تم تسجيل طلبك بنجاح!' : 'Order placed successfully!');
-        }
-
-        // Google Auth
-        async function loginWithGoogle() {
-            await supabaseClient.auth.signInWithOAuth({
-                provider: 'google',
-                options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } }
-            });
-        }
-
-        async function handleAuthButtonClick() {
-            if (currentUser) {
-                await supabaseClient.auth.signOut();
-                currentUser = null;
-                isOwnerAuthenticated = false;
-                updateAuthUI();
-                return;
-            }
-            document.getElementById('auth-modal').classList.remove('hidden');
-        }
-
-        function closeAuthModal() {
-            document.getElementById('auth-modal').classList.add('hidden');
-        }
-
-        function updateAuthUI() {
-            const btn = document.getElementById('auth-btn');
-            const disp = document.getElementById('user-display-name');
-            if (currentUser) {
-                disp.textContent = currentUser.name;
-                disp.classList.remove('hidden');
-                btn.textContent = translations[currentLang].logout_btn;
-            } else {
-                disp.classList.add('hidden');
-                btn.textContent = translations[currentLang].login_btn;
-            }
-        }
-
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
-            if (session && session.user) {
-                const email = (session.user.email || '').toLowerCase().trim();
-                currentUser = {
-                    name: session.user.user_metadata?.full_name || email.split('@')[0],
-                    email
-                };
-                if (!chats[email]) chats[email] = ["Welcome to ALPHA Support!"];
-                saveLocal();
-                updateAuthUI();
-                closeAuthModal();
-                renderChatMessages();
-            } else {
-                currentUser = null;
-                isOwnerAuthenticated = false;
-                updateAuthUI();
-            }
-        });
-
-        function toggleChatWidget() {
-            document.getElementById('chat-widget-box').classList.toggle('hidden');
-            renderChatMessages();
-        }
-
-        function getChatKey() {
-            return currentUser ? currentUser.email : 'guest';
-        }
-
-        function renderChatMessages() {
-            const key = getChatKey();
-            const list = chats[key] || [];
-            const box = document.getElementById('chat-messages');
-            box.innerHTML = list.map(m => `<div class="bg-gray-100 p-2.5 rounded-lg text-black">${m}</div>`).join('');
-            box.scrollTop = box.scrollHeight;
-        }
-
-        function sendCustomerMessage() {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-            const key = getChatKey();
-            if (!chats[key]) chats[key] = [];
-            chats[key].push(`${currentUser ? currentUser.name : 'You'}: ${text}`);
-            input.value = '';
-            saveLocal();
-            renderChatMessages();
-        }
-
-        // Seller Studio
         function openSellerModal() {
-            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
-                alert(currentLang === 'ar'
-                    ? `هذه اللوحة مخصصة لصاحب المتجر (${OWNER_EMAIL}) فقط. يرجى تسجيل الدخول بحساب جوجل المالك أولاً.`
-                    : `This studio is restricted to ${OWNER_EMAIL}. Please sign in with the owner Google account first.`);
-                document.getElementById('auth-modal').classList.remove('hidden');
-                return;
-            }
-
             document.getElementById('seller-modal').classList.remove('hidden');
             if (isOwnerAuthenticated) {
-                showDashboardView();
+                document.getElementById('seller-login-view').classList.add('hidden');
+                document.getElementById('seller-dashboard').classList.remove('hidden');
+                syncAdminInputs();
+                renderSellerDashboard();
             } else {
                 document.getElementById('seller-login-view').classList.remove('hidden');
                 document.getElementById('seller-dashboard').classList.add('hidden');
@@ -978,762 +901,186 @@ Premium streetwear. Timeless attitude.</h1>
             document.getElementById('seller-modal').classList.add('hidden');
         }
 
-        function showDashboardView() {
-            document.getElementById('seller-login-view').classList.add('hidden');
-            document.getElementById('seller-dashboard').classList.remove('hidden');
-            document.getElementById('admin-announcement-input').value = storeSettings.announcementEn;
-            document.getElementById('admin-hero-title-input').value = storeSettings.heroTitleEn;
-            initProductCreatorBuilder();
-            renderSellerDashboard();
-        }
-
         function verifySeller() {
-            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
-                alert('Unauthorized account.');
-                return;
-            }
-            const pass = document.getElementById('seller-pass').value;
-            if (pass === '1234') {
+            const pass = document.getElementById('seller-pass').value.trim();
+            if (pass === '1234' || (currentUser && currentUser.email === OWNER_EMAIL)) {
                 isOwnerAuthenticated = true;
-                showDashboardView();
+                document.getElementById('seller-login-view').classList.add('hidden');
+                document.getElementById('seller-dashboard').classList.remove('hidden');
+                initProductCreatorBuilder();
+                syncAdminInputs();
+                renderSellerDashboard();
+                loadOrdersFromSupabase();
             } else {
-                alert('Incorrect passcode');
+                alert('Wrong passcode');
             }
         }
 
         function logoutSeller() {
             isOwnerAuthenticated = false;
+            document.getElementById('seller-pass').value = '';
             document.getElementById('seller-dashboard').classList.add('hidden');
             document.getElementById('seller-login-view').classList.remove('hidden');
-            document.getElementById('seller-pass').value = '';
+        }
+
+        function syncAdminInputs() {
+            document.getElementById('admin-announcement-input').value = storeSettings.announcementEn || '';
+            document.getElementById('admin-hero-title-input').value = storeSettings.heroTitleEn || '';
+            document.getElementById('admin-hero-fit').value = storeSettings.heroFit || 'object-cover';
+            document.getElementById('admin-hero-position').value = storeSettings.heroPos || 'center center';
         }
 
         function initProductCreatorBuilder() {
             const container = document.getElementById('color-variants-container');
-            container.innerHTML = '';
-            addColorVariantRow('Black', '#111111', '');
-
-            const sizeGrid = document.getElementById('sizes-builder-grid');
-            sizeGrid.innerHTML = SIZES_LIST.map(sz => `
-                <label class="flex items-center gap-2 border border-black/15 p-2.5 rounded cursor-pointer bg-neutral-50">
-                    <input type="checkbox" class="size-stock-check accent-black" data-size="${sz}" checked>
-                    <span class="font-bold">${sz}</span>
+            if (container.children.length === 0) {
+                addColorVariantRow('Black', '#111111', '');
+            }
+            const sizesGrid = document.getElementById('sizes-builder-grid');
+            sizesGrid.innerHTML = SIZES_LIST.map(sz => `
+                <label class="flex items-center gap-2 border border-black/15 p-2.5 rounded bg-neutral-50 cursor-pointer font-bold">
+                    <input type="checkbox" id="size-avail-${sz}" checked class="accent-black">
+                    <span>Size ${sz}</span>
                 </label>
             `).join('');
         }
 
-        function addColorVariantRow(defaultName = '', defaultHex = '#222222', defaultUrl = '') {
+        function addColorVariantRow(defaultName = '', defaultHex = '#111111', defaultUrl = '') {
             const container = document.getElementById('color-variants-container');
             const row = document.createElement('div');
-            row.className = "color-variant-row grid grid-cols-1 sm:grid-cols-4 gap-2 items-center bg-neutral-50 p-2.5 rounded border border-black/10";
+            row.className = 'variant-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center border border-black/10 p-2.5 rounded bg-neutral-50';
             row.innerHTML = `
-                <input type="text" placeholder="Color Name (e.g. Olive)" value="${defaultName}" class="var-name border border-black/20 p-2 rounded bg-white text-xs">
-                <input type="color" value="${defaultHex}" class="var-hex w-full h-9 border border-black/20 rounded bg-white cursor-pointer">
-                <input type="file" accept="image/*" class="var-file border border-black/20 p-1.5 rounded bg-white text-xs">
-                <div class="flex gap-1">
-                    <input type="text" placeholder="Or Image URL" value="${defaultUrl}" class="var-url flex-1 border border-black/20 p-2 rounded bg-white text-xs">
-                    <button type="button" onclick="this.closest('.color-variant-row').remove()" class="px-2 bg-red-100 text-red-700 font-bold rounded text-xs">✕</button>
-                </div>
+                <input type="text" placeholder="Color Name (e.g. Black)" value="${defaultName}" class="var-name sm:col-span-3 border border-black/20 p-2 rounded bg-white text-xs">
+                <input type="color" value="${defaultHex}" class="var-hex sm:col-span-1 h-9 w-full border border-black/20 rounded bg-white cursor-pointer">
+                <input type="text" placeholder="Image URL or upload file ->" value="${defaultUrl}" class="var-url sm:col-span-4 border border-black/20 p-2 rounded bg-white text-xs">
+                <input type="file" accept="image/*" class="var-file sm:col-span-3 text-[11px] bg-white border border-black/20 p-1.5 rounded">
+                <button type="button" onclick="this.parentElement.remove()" class="var-del sm:col-span-1 bg-red-100 text-red-700 font-bold py-2 rounded text-xs">✕</button>
             `;
+            const fileInput = row.querySelector('.var-file');
+            const urlInput = row.querySelector('.var-url');
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files && fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = ev => { urlInput.value = ev.target.result; };
+                    reader.readAsDataURL(fileInput.files[0]);
+                }
+            });
             container.appendChild(row);
         }
 
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => resolve(e.target.result);
-                reader.readAsDataURL(file);
-            });
-        }
-
         async function submitMultiProduct(mode) {
-            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
-                alert('Unauthorized.');
-                return;
-            }
             const name = document.getElementById('p-name').value.trim();
             const category = document.getElementById('p-cat').value;
-            const price = parseFloat(document.getElementById('p-price').value);
-            const saleVal = parseFloat(document.getElementById('p-sale').value);
-            const salePrice = !isNaN(saleVal) && saleVal > 0 ? saleVal : null;
+            const origPrice = Number(document.getElementById('p-price').value || 0);
+            const saleVal = document.getElementById('p-sale').value;
+            const salePrice = saleVal ? Number(saleVal) : null;
 
-            if (!name || isNaN(price)) {
+            if (!name || !origPrice) {
                 alert('Please enter product name and original price.');
                 return;
             }
 
-            const rows = Array.from(document.querySelectorAll('.color-variant-row'));
-            const colors = [];
-            for (const row of rows) {
-                const cName = row.querySelector('.var-name').value.trim() || 'Color';
-                const cHex = row.querySelector('.var-hex').value || '#111111';
-                const fileInput = row.querySelector('.var-file');
-                const urlInput = row.querySelector('.var-url').value.trim();
-
-                let imgSrc = urlInput;
-                if (fileInput.files && fileInput.files[0]) {
-                    imgSrc = await readFileAsDataUrl(fileInput.files[0]);
-                }
-                if (imgSrc) colors.push({ name: cName, hex: cHex, img: imgSrc });
+            const variantRows = Array.from(document.querySelectorAll('#color-variants-container .variant-row'));
+            const variants = variantRows.map(r => ({
+                name: r.querySelector('.var-name').value.trim() || 'Default',
+                hex: r.querySelector('.var-hex').value || '#111111',
+                img: r.querySelector('.var-url').value.trim() || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'
+            }));
+            if (variants.length === 0) {
+                variants.push({ name: 'Black', hex: '#111111', img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' });
             }
 
-            if (colors.length === 0) {
-                colors.push({
-                    name: "Standard",
-                    hex: "#111111",
-                    img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
-                });
-            }
-
-            const sizesObj = {};
-            document.querySelectorAll('.size-stock-check').forEach(chk => {
-                sizesObj[chk.getAttribute('data-size')] = chk.checked;
+            const sizes = {};
+            SIZES_LIST.forEach(sz => {
+                sizes[sz] = Boolean(document.getElementById(`size-avail-${sz}`)?.checked);
             });
 
-            const metaPayload = JSON.stringify({
-                category,
-                originalPrice: price,
+            const isDraft = mode === 'draft';
+            const meta = {
+                price: origPrice,
                 salePrice,
-                isDraft: mode === 'draft',
+                variants,
+                sizes,
+                isDraft,
                 outOfStock: false,
-                visits: 0,
-                colors,
-                sizes: sizesObj
-            });
+                visits: 0
+            };
 
-            const { error } = await supabaseClient
-                .from('price')
-                .insert([{
-                    name,
-                    price: salePrice || price,
-                    image_url: colors[0].img,
-                    description: metaPayload,
-                    is_draft: mode === 'draft'
-                }]);
+            const payload = {
+                name,
+                category,
+                price: salePrice || origPrice,
+                image_url: variants[0].img,
+                description: JSON.stringify(meta),
+                is_draft: isDraft
+            };
 
+            const { error } = await supabaseClient.from('price').insert([payload]);
             if (error) {
-                alert('Error saving product: ' + error.message);
+                alert('Failed to save product: ' + error.message);
                 return;
             }
 
             document.getElementById('p-name').value = '';
             document.getElementById('p-price').value = '';
             document.getElementById('p-sale').value = '';
-            initProductCreatorBuilder();
             await fetchProductsFromSupabase();
-            alert(mode === 'draft' ? 'Saved to Drafts!' : 'Published to Store!');
         }
 
-        async function updateProductMeta(prod, mutator) {
-            mutator(prod);
-            const updatedDesc = JSON.stringify({
-                category: prod.category,
-                originalPrice: prod.price,
+        async function updateProductMeta(prod, mutator, refresh = true) {
+            const meta = Object.assign({}, prod._meta || {
+                price: prod.price,
                 salePrice: prod.salePrice,
+                variants: prod.variants,
+                sizes: prod.sizes,
                 isDraft: prod.isDraft,
                 outOfStock: prod.outOfStock,
-                visits: prod.visits || 0,
-                colors: prod.colors,
-                sizes: prod.sizes
+                visits: prod.visits || 0
             });
-
+            mutator(meta);
             const { error } = await supabaseClient
                 .from('price')
                 .update({
-                    price: prod.salePrice || prod.price,
-                    image_url: (prod.colors && prod.colors[0]?.img) || '',
-                    description: updatedDesc,
-                    is_draft: prod.isDraft
+                    description: JSON.stringify(meta),
+                    is_draft: Boolean(meta.isDraft),
+                    image_url: meta.variants?.[0]?.img || prod.image_url
                 })
                 .eq('id', prod.id);
 
-            if (error) {
-                alert('Update failed: ' + error.message);
-                return;
+            if (!error && refresh) {
+                await fetchProductsFromSupabase();
             }
-            await fetchProductsFromSupabase();
         }
 
-        function renderSellerDashboard() {
-            const validOrders = orders.filter(o => o.status !== 'Returned');
-            const returnedOrders = orders.filter(o => o.status === 'Returned');
-            const totalSold = validOrders.reduce((s, o) => s + (o.itemsCount || 1), 0);
-            const totalVisits = Math.max(storeSettings.visits || 0, products.reduce((s, p) => s + (p.visits || 0), 0));
-            const conv = totalVisits > 0 ? ((validOrders.length / totalVisits) * 100).toFixed(1) : '0.0';
-
-            document.getElementById('stat-sold').textContent = totalSold;
-            document.getElementById('stat-returned').textContent = returnedOrders.length;
-            document.getElementById('stat-visits').textContent = totalVisits;
-            document.getElementById('stat-conversion').textContent = `${conv}%`;
-
-            // Drafts
-            const drafts = products.filter(p => p.isDraft);
-            document.getElementById('admin-drafts-list').innerHTML = drafts.length === 0
-                ? '<p class="text-gray-400">No drafts saved.</p>'
-                : drafts.map(d => `
-                    <div class="flex justify-between items-center border border-black/10 p-2.5 rounded bg-neutral-50">
-                        <div>
-                            <div class="font-bold">${d.name}</div>
-                            <div class="text-[11px] text-gray-500">${d.salePrice || d.price} EGP • ${d.category}</div>
-                        </div>
-                        <div class="flex gap-1.5">
-                            <button type="button" onclick="publishDraft('${d.id}')" class="px-2.5 py-1 bg-black text-white rounded font-bold">Publish</button>
-                            <button type="button" onclick="deleteProduct('${d.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded font-bold">✕</button>
-                        </div>
-                    </div>
-                `).join('');
-
-            // Published Products
-            const activeProds = products.filter(p => !p.isDraft);
-            document.getElementById('admin-products-list').innerHTML = activeProds.map(p => `
-                <div class="flex justify-between items-center border border-black/10 p-2.5 rounded bg-neutral-50">
-                    <div>
-                        <div class="font-bold">${p.name}</div>
-                        <div class="text-[11px] text-gray-500">${p.salePrice || p.price} EGP • ${p.outOfStock ? 'Out of Stock' : 'In Stock'}</div>
-                    </div>
-                    <div class="flex gap-1.5">
-                        <button type="button" onclick="toggleProductStock('${p.id}')" class="px-2.5 py-1 border border-black/20 bg-white rounded font-bold">${p.outOfStock ? 'Restock' : 'Sold Out'}</button>
-                        <button type="button" onclick="deleteProduct('${p.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded font-bold">✕</button>
-                    </div>
-                </div>
-            `).join('');
-
-            // Orders
-            document.getElementById('admin-orders-list').innerHTML = orders.length === 0
-                ? '<p class="text-gray-400">No orders yet.</p>'
-                : orders.map(o => `
-                    <div class="border border-black/10 p-2.5 rounded bg-neutral-50 flex justify-between items-center">
-                        <div>
-                            <div class="font-bold">${o.id} — ${o.name} (${o.total} EGP)</div>
-                            <div class="text-[11px] text-gray-500">${o.phone} • ${o.address} • <span class="font-bold">${o.status}</span></div>
-                        </div>
-                        ${o.status !== 'Returned' ? `<button type="button" onclick="markOrderReturned('${o.id}')" class="px-2 py-1 bg-amber-100 text-amber-900 rounded font-bold">Return</button>` : ''}
-                    </div>
-                `).join('');
-
-            // Chats list
-            const usersListEl = document.getElementById('admin-users-chat-list');
-            const keys = Object.keys(chats);
-            if (!selectedAdminUser && keys.length > 0) selectedAdminUser = keys[0];
-            usersListEl.innerHTML = keys.map(k => `
-                <button type="button" onclick="selectAdminChatUser('${k}')" class="w-full text-left p-2 rounded font-bold truncate ${selectedAdminUser === k ? 'bg-black text-white' : 'hover:bg-gray-100'}">${k}</button>
-            `).join('');
-            renderAdminActiveChat();
-            renderCharts();
+        function getChatKey() {
+            return currentUser?.email || 'guest';
         }
 
-        async function publishDraft(id) {
-            const p = products.find(x => String(x.id) === String(id));
-            if (p) await updateProductMeta(p, item => { item.isDraft = false; });
+        function toggleChatWidget() {
+            document.getElementById('chat-widget-box').classList.toggle('hidden');
+            renderChatMessages();
         }
 
-        async function toggleProductStock(id) {
-            const p = products.find(x => String(x.id) === String(id));
-            if (p) await updateProductMeta(p, item => { item.outOfStock = !item.outOfStock; });
-        }
-
-        async function deleteProduct(id) {
-            const { error } = await supabaseClient.from('price').delete().eq('id', id);
-            if (error) {
-                alert('Delete failed: ' + error.message);
-                return;
-            }
-            await fetchProductsFromSupabase();
-        }
-
-        function markOrderReturned(orderId) {
-            const o = orders.find(x => x.id === orderId);
-            if (o) { o.status = 'Returned'; saveLocal(); renderSellerDashboard(); }
-        }
-
-        function selectAdminChatUser(key) {
-            selectedAdminUser = key;
-            renderSellerDashboard();
-        }
-
-        function renderAdminActiveChat() {
-            const box = document.getElementById('admin-active-chat-messages');
-            if (!selectedAdminUser || !chats[selectedAdminUser]) {
-                box.innerHTML = '<p class="text-gray-400">Select a conversation.</p>';
-                return;
-            }
-            box.innerHTML = chats[selectedAdminUser].map(m => `<div class="bg-white border border-black/10 p-2 rounded">${m}</div>`).join('');
+        function renderChatMessages() {
+            const box = document.getElementById('chat-messages');
+            const key = getChatKey();
+            const list = chats[key] || ['Welcome to ALPHA Support! How can we help?'];
+            box.innerHTML = list.map(m => `<div class="bg-gray-100 p-2.5 rounded-lg">${m}</div>`).join('');
             box.scrollTop = box.scrollHeight;
         }
 
-        function sendAdminReply() {
-            const input = document.getElementById('admin-chat-reply');
+        function sendCustomerMessage() {
+            const input = document.getElementById('chat-input');
             const text = input.value.trim();
-            if (!text || !selectedAdminUser) return;
-            if (!chats[selectedAdminUser]) chats[selectedAdminUser] = [];
-            chats[selectedAdminUser].push(`ALPHA Team: ${text}`);
+            if (!text) return;
+            const key = getChatKey();
+            if (!chats[key]) chats[key] = [];
+            chats[key].push(`You: ${text}`);
             input.value = '';
             saveLocal();
-            renderAdminActiveChat();
-            if (getChatKey() === selectedAdminUser) renderChatMessages();
+            renderChatMessages();
+            if (isOwnerAuthenticated) renderSellerDashboard();
         }
-
-        function renderCharts() {
-            const salesCtx = document.getElementById('salesChart').getContext('2d');
-            const visitsCtx = document.getElementById('visitsChart').getContext('2d');
-            if (salesChartInst) salesChartInst.destroy();
-            if (visitsChartInst) visitsChartInst.destroy();
-
-            const validOrders = orders.filter(o => o.status !== 'Returned');
-            const labels = validOrders.length ? validOrders.slice(0, 7).reverse().map(o => o.id) : ['Day 1', 'Day 2', 'Day 3', 'Day 4'];
-            const values = validOrders.length ? validOrders.slice(0, 7).reverse().map(o => o.total) : [950, 1450, 890, 2100];
-
-            salesChartInst = new Chart(salesCtx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [{ label: 'Sales (EGP)', data: values, borderColor: '#000000', backgroundColor: 'rgba(0,0,0,0.08)', fill: true, tension: 0.35 }]
-                },
-                options: { responsive: true, plugins: { legend: { display: false } } }
-            });
-
-            const activeProds = products.filter(p => !p.isDraft);
-            visitsChartInst = new Chart(visitsCtx, {
-                type: 'bar',
-                data: {
-                    labels: activeProds.map(p => p.name.slice(0, 14)),
-                    datasets: [{ label: 'Visits', data: activeProds.map(p => p.visits || 0), backgroundColor: '#111111' }]
-                },
-                options: { responsive: true, plugins: { legend: { display: false } } }
-            });
-        }
-
-        // Initial Boot
-        applyTranslations();
-        applyHeroSettings();
-        updateAuthUI();
-        renderCart();
-        renderChatMessages();
-        fetchProductsFromSupabase();
-    </script>
-</body>
-</html>
-<!-- ضع هذا الـ Style داخل <head> أو مع تنسيقات الصفحة -->
-<style>
-  #alphaSuccessModal {
-    position: fixed;
-    inset: 0;
-    background: rgba(10, 12, 16, 0.72);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 99999;
-    padding: 16px;
-  }
-  #alphaSuccessModal.show {
-    display: flex;
-  }
-  .alpha-success-card {
-    width: 100%;
-    max-width: 420px;
-    background: #ffffff;
-    color: #111827;
-    border-radius: 22px;
-    padding: 28px 24px;
-    text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-    animation: alphaPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    font-family: inherit;
-  }
-  @keyframes alphaPopIn {
-    from { opacity: 0; transform: scale(0.9) translateY(10px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .alpha-check-circle {
-    width: 74px;
-    height: 74px;
-    margin: 0 auto 16px;
-    border-radius: 50%;
-    background: #dcfce7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.12);
-  }
-  .alpha-check-circle svg {
-    width: 40px;
-    height: 40px;
-    stroke: #16a34a;
-    stroke-width: 3.2;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .alpha-success-title {
-    font-size: 26px;
-    font-weight: 800;
-    color: #15803d;
-    margin: 0 0 6px;
-    letter-spacing: 0.3px;
-  }
-  .alpha-success-sub {
-    font-size: 14px;
-    color: #4b5563;
-    margin: 0 0 18px;
-    line-height: 1.6;
-  }
-  .alpha-order-box {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 12px 14px;
-    text-align: right;
-    font-size: 13px;
-    color: #1f2937;
-    margin-bottom: 18px;
-    max-height: 170px;
-    overflow-y: auto;
-  }
-  .alpha-success-actions {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .alpha-btn-wa {
-    background: #16a34a;
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 11px 18px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .alpha-btn-close {
-    background: #111827;
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 11px 18px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .alpha-orders-panel {
-    margin-top: 20px;
-    background: #111827;
-    color: #f9fafb;
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 16px;
-    padding: 16px;
-  }
-  .alpha-orders-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-  .alpha-order-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-  }
-  .alpha-order-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-  }
-  .alpha-badge {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    background: rgba(34,197,94,0.18);
-    color: #4ade80;
-  }
-</style>
-
-<!-- نافذة النجاح Successfully بعلم أخضر -->
-<div id="alphaSuccessModal" role="dialog" aria-modal="true">
-  <div class="alpha-success-card">
-    <div class="alpha-check-circle">
-      <svg viewBox="0 0 24 24">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-    </div>
-    <h2 class="alpha-success-title">Successfully</h2>
-    <p class="alpha-success-sub">تم تسجيل طلبك بنجاح وجارٍ تحويل تفاصيله إلى واتساب.</p>
-    <div id="alphaOrderSummaryBox" class="alpha-order-box"></div>
-    <div class="alpha-success-actions">
-      <a id="alphaWhatsAppDirectLink" href="#" target="_blank" rel="noopener" class="alpha-btn-wa">
-        إرسال على واتساب
-      </a>
-      <button type="button" id="alphaCloseSuccessBtn" class="alpha-btn-close">تم</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  // الرقم المضبوط تلقائياً للتحويل على واتساب: 01215232560 -> 201215232560
-  const DEFAULT_WHATSAPP = localStorage.getItem("ALPHA_ADMIN_WHATSAPP") || "201215232560";
-
-  function getAdminWhatsApp() {
-    return (localStorage.getItem("ALPHA_ADMIN_WHATSAPP") || DEFAULT_WHATSAPP).replace(/[^\d]/g, "");
-  }
-
-  window.setAlphaAdminWhatsApp = function (phone) {
-    const clean = String(phone || "").replace(/[^\d]/g, "");
-    if (!clean) return false;
-    localStorage.setItem("ALPHA_ADMIN_WHATSAPP", clean);
-    return true;
-  };
-
-  function buildWhatsAppMessage(order) {
-    const itemsText = (order.items || [])
-      .map((item, idx) => {
-        const name = item.name || item.title || "منتج";
-        const qty = item.qty || item.quantity || 1;
-        const price = item.price || 0;
-        const color = item.color ? ` | لون: ${item.color}` : "";
-        const size = item.size ? ` | مقاس: ${item.size}` : "";
-        return `${idx + 1}. ${name}${color}${size} × ${qty} (${price} EGP)`;
-      })
-      .join("\n");
-
-    return [
-      "🛒 *أوردر جديد - ALPHA Store*",
-      "────────────────────",
-      `👤 *الاسم:* ${order.customer_name}`,
-      `📞 *الموبايل:* ${order.customer_phone}`,
-      `📍 *العنوان:* ${order.customer_address}`,
-      order.customer_notes ? `📝 *ملاحظات:* ${order.customer_notes}` : null,
-      "────────────────────",
-      "📦 *المنتجات:*",
-      itemsText || "منتجات السلة",
-      "────────────────────",
-      `💰 *الإجمالي:* ${order.total_price} EGP`
-    ]
-      .filter(Boolean)
-      .join("\n");
-  }
-
-  window.showOrderSuccessModal = function (order, whatsappUrl) {
-    const modal = document.getElementById("alphaSuccessModal");
-    const box = document.getElementById("alphaOrderSummaryBox");
-    const waLink = document.getElementById("alphaWhatsAppDirectLink");
-
-    const itemsHtml = (order.items || [])
-      .map(
-        (i) =>
-          `<div>• ${i.name || "منتج"} ${i.color ? `(${i.color})` : ""} ${i.size ? `[${i.size}]` : ""} × ${i.qty || 1}</div>`
-      )
-      .join("");
-
-    box.innerHTML = `
-      <div><strong>العميل:</strong> ${order.customer_name}</div>
-      <div><strong>الهاتف:</strong> ${order.customer_phone}</div>
-      <div><strong>العنوان:</strong> ${order.customer_address}</div>
-      <div style="margin-top:6px;"><strong>المنتجات:</strong>${itemsHtml || "—"}</div>
-      <div style="margin-top:6px;font-weight:700;color:#15803d;">الإجمالي: ${order.total_price} EGP</div>
-    `;
-
-    waLink.href = whatsappUrl;
-    modal.classList.add("show");
-  };
-
-  document.addEventListener("click", function (e) {
-    if (e.target && e.target.id === "alphaCloseSuccessBtn") {
-      document.getElementById("alphaSuccessModal").classList.remove("show");
-    }
-  });
-
-  // دالة رئيسية لحفظ الأوردر في Supabase + إرساله واتساب + إظهار Successfully
-  window.submitAlphaOrder = async function (orderPayload) {
-    const sb = window.supabaseClient || window.sb || window._supabase;
-    if (!sb) {
-      throw new Error("Supabase client غير متاح في الصفحة.");
-    }
-
-    const cleanOrder = {
-      customer_name: (orderPayload.customer_name || "").trim(),
-      customer_phone: (orderPayload.customer_phone || "").trim(),
-      customer_address: (orderPayload.customer_address || "").trim(),
-      customer_notes: (orderPayload.customer_notes || "").trim(),
-      items: Array.isArray(orderPayload.items) ? orderPayload.items : [],
-      total_price: Number(orderPayload.total_price || 0),
-      status: "New"
-    };
-
-    const { data, error } = await sb
-      .from("orders")
-      .insert([cleanOrder])
-      .select()
-      .single();
-
-    if (error) {
-      throw error;
-    }
-
-    const savedOrder = data || cleanOrder;
-    const phone = getAdminWhatsApp();
-    const waText = encodeURIComponent(buildWhatsAppMessage(savedOrder));
-    const waUrl = `https://wa.me/${phone}?text=${waText}`;
-
-    window.showOrderSuccessModal(savedOrder, waUrl);
-
-    try {
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-    } catch (_) {}
-
-    if (typeof window.renderCustomerOrders === "function") {
-      window.renderCustomerOrders();
-    }
-
-    return savedOrder;
-  };
-
-  // عرض وتحديث طلبات العملاء في لوحة الإدارة
-  window.renderCustomerOrders = async function (containerId = "customerOrdersContainer") {
-    const container = document.getElementById(containerId);
-    const sb = window.supabaseClient || window.sb || window._supabase;
-    if (!container || !sb) return;
-
-    container.innerHTML = `<div style="opacity:0.75;padding:10px;">جاري تحميل Customer Orders...</div>`;
-
-    const { data: orders, error } = await sb
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      container.innerHTML = `<div style="color:#f87171;">تعذر تحميل الطلبات: ${error.message}</div>`;
-      return;
-    }
-
-    const currentWa = getAdminWhatsApp();
-
-    container.innerHTML = `
-      <div class="alpha-orders-panel">
-        <div class="alpha-orders-header">
-          <div>
-            <h3 style="margin:0;font-size:18px;">Customer Orders (${(orders || []).length})</h3>
-            <small style="opacity:0.75;">رقم الواتساب المستقبل للطلبات: <strong>+${currentWa}</strong></small>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="alphaWaInput" type="text" value="${currentWa}" placeholder="201215232560"
-              style="padding:7px 10px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;width:165px;" />
-            <button type="button" id="alphaSaveWaBtn"
-              style="padding:7px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">
-              حفظ الرقم
-            </button>
-            <button type="button" id="alphaRefreshOrdersBtn"
-              style="padding:7px 12px;border-radius:8px;border:none;background:#374151;color:#fff;font-weight:700;cursor:pointer;">
-              تحديث
-            </button>
-          </div>
-        </div>
-        <div id="alphaOrdersList">
-          ${
-            !orders || orders.length === 0
-              ? `<div style="opacity:0.7;padding:12px 0;">لا توجد طلبات مسجلة حتى الآن.</div>`
-              : orders
-                  .map((ord) => {
-                    const listItems = (ord.items || [])
-                      .map(
-                        (it) =>
-                          `<li>${it.name || "منتج"} ${it.color ? `— لون: ${it.color}` : ""} ${it.size ? `— مقاس: ${it.size}` : ""} × ${it.qty || 1} (${it.price || 0} EGP)</li>`
-                      )
-                      .join("");
-                    const dateStr = ord.created_at
-                      ? new Date(ord.created_at).toLocaleString("ar-EG")
-                      : "";
-                    const waLink = `https://wa.me/${getAdminWhatsApp()}?text=${encodeURIComponent(buildWhatsAppMessage(ord))}`;
-
-                    return `
-                      <div class="alpha-order-card" data-order-id="${ord.id}">
-                        <div class="alpha-order-top">
-                          <div>
-                            <strong>${ord.customer_name}</strong> • <span dir="ltr">${ord.customer_phone}</span>
-                            <div style="font-size:12px;opacity:0.7;">${dateStr}</div>
-                          </div>
-                          <div style="display:flex;align-items:center;gap:8px;">
-                            <span class="alpha-badge">${ord.status || "New"}</span>
-                            <strong style="color:#4ade80;">${ord.total_price} EGP</strong>
-                          </div>
-                        </div>
-                        <div style="font-size:13px;margin-bottom:6px;"><strong>العنوان:</strong> ${ord.customer_address}</div>
-                        ${ord.customer_notes ? `<div style="font-size:13px;margin-bottom:6px;opacity:0.85;"><strong>ملاحظات:</strong> ${ord.customer_notes}</div>` : ""}
-                        <ul style="margin:6px 0 10px;padding-right:18px;font-size:13px;">${listItems}</ul>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                          <a href="${waLink}" target="_blank" rel="noopener"
-                             style="padding:6px 11px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:700;">
-                            فتح على واتساب
-                          </a>
-                          <select class="alpha-status-select" data-id="${ord.id}"
-                            style="padding:6px 10px;border-radius:8px;background:#1f2937;color:#fff;border:1px solid #4b5563;font-size:12px;">
-                            <option value="New" ${ord.status === "New" ? "selected" : ""}>New</option>
-                            <option value="Confirmed" ${ord.status === "Confirmed" ? "selected" : ""}>Confirmed</option>
-                            <option value="Shipped" ${ord.status === "Shipped" ? "selected" : ""}>Shipped</option>
-                            <option value="Delivered" ${ord.status === "Delivered" ? "selected" : ""}>Delivered</option>
-                            <option value="Cancelled" ${ord.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
-                          </select>
-                          <button type="button" class="alpha-delete-order-btn" data-id="${ord.id}"
-                            style="padding:6px 11px;border-radius:8px;background:#dc2626;color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;">
-                            حذف
-                          </button>
-                        </div>
-                      </div>
-                    `;
-                  })
-                  .join("")
-          }
-        </div>
-      </div>
-    `;
-
-    document.getElementById("alphaSaveWaBtn")?.addEventListener("click", () => {
-      const val = document.getElementById("alphaWaInput")?.value || "";
-      if (window.setAlphaAdminWhatsApp(val)) {
-        alert("تم حفظ رقم الواتساب بنجاح");
-        window.renderCustomerOrders(containerId);
-      } else {
-        alert("من فضلك أدخل رقماً صحيحاً بصيغة دولية بدون +");
-      }
-    });
-
-    document.getElementById("alphaRefreshOrdersBtn")?.addEventListener("click", () => {
-      window.renderCustomerOrders(containerId);
-    });
-
-    container.querySelectorAll(".alpha-status-select").forEach((sel) => {
-      sel.addEventListener("change", async () => {
-        const id = sel.getAttribute("data-id");
-        await sb.from("orders").update({ status: sel.value }).eq("id", id);
-        window.renderCustomerOrders(containerId);
-      });
-    });
-
-    container.querySelectorAll(".alpha-delete-order-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const id = btn.getAttribute("data-id");
-        if (!confirm("هل أنت متأكد من حذف هذا الأوردر؟")) return;
-        await sb.from("orders").delete().eq("id", id);
-        window.renderCustomerOrders(containerId);
-      });
-    });
-  };
-})();
-</script>
-function formatOrderWhatsAppText(order) {
+        function formatOrderWhatsAppText(order) {
             const items = Array.isArray(order.items) ? order.items : [];
             const lines = items.map((it, idx) => {
                 const name = it.name || it.title || 'Product';
