@@ -1313,3 +1313,423 @@ Premium streetwear. Timeless attitude.</h1>
     </script>
 </body>
 </html>
+<!-- ضع هذا الـ Style داخل <head> أو مع تنسيقات الصفحة -->
+<style>
+  #alphaSuccessModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 16, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 16px;
+  }
+  #alphaSuccessModal.show {
+    display: flex;
+  }
+  .alpha-success-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    color: #111827;
+    border-radius: 22px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    animation: alphaPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: inherit;
+  }
+  @keyframes alphaPopIn {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .alpha-check-circle {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #dcfce7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.12);
+  }
+  .alpha-check-circle svg {
+    width: 40px;
+    height: 40px;
+    stroke: #16a34a;
+    stroke-width: 3.2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .alpha-success-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #15803d;
+    margin: 0 0 6px;
+    letter-spacing: 0.3px;
+  }
+  .alpha-success-sub {
+    font-size: 14px;
+    color: #4b5563;
+    margin: 0 0 18px;
+    line-height: 1.6;
+  }
+  .alpha-order-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: right;
+    font-size: 13px;
+    color: #1f2937;
+    margin-bottom: 18px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .alpha-success-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .alpha-btn-wa {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .alpha-btn-close {
+    background: #111827;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .alpha-orders-panel {
+    margin-top: 20px;
+    background: #111827;
+    color: #f9fafb;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .alpha-orders-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .alpha-order-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .alpha-order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .alpha-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(34,197,94,0.18);
+    color: #4ade80;
+  }
+</style>
+
+<!-- نافذة النجاح Successfully بعلم أخضر -->
+<div id="alphaSuccessModal" role="dialog" aria-modal="true">
+  <div class="alpha-success-card">
+    <div class="alpha-check-circle">
+      <svg viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h2 class="alpha-success-title">Successfully</h2>
+    <p class="alpha-success-sub">تم تسجيل طلبك بنجاح وجارٍ تحويل تفاصيله إلى واتساب.</p>
+    <div id="alphaOrderSummaryBox" class="alpha-order-box"></div>
+    <div class="alpha-success-actions">
+      <a id="alphaWhatsAppDirectLink" href="#" target="_blank" rel="noopener" class="alpha-btn-wa">
+        إرسال على واتساب
+      </a>
+      <button type="button" id="alphaCloseSuccessBtn" class="alpha-btn-close">تم</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // الرقم المضبوط تلقائياً للتحويل على واتساب: 01215232560 -> 201215232560
+  const DEFAULT_WHATSAPP = localStorage.getItem("ALPHA_ADMIN_WHATSAPP") || "201215232560";
+
+  function getAdminWhatsApp() {
+    return (localStorage.getItem("ALPHA_ADMIN_WHATSAPP") || DEFAULT_WHATSAPP).replace(/[^\d]/g, "");
+  }
+
+  window.setAlphaAdminWhatsApp = function (phone) {
+    const clean = String(phone || "").replace(/[^\d]/g, "");
+    if (!clean) return false;
+    localStorage.setItem("ALPHA_ADMIN_WHATSAPP", clean);
+    return true;
+  };
+
+  function buildWhatsAppMessage(order) {
+    const itemsText = (order.items || [])
+      .map((item, idx) => {
+        const name = item.name || item.title || "منتج";
+        const qty = item.qty || item.quantity || 1;
+        const price = item.price || 0;
+        const color = item.color ? ` | لون: ${item.color}` : "";
+        const size = item.size ? ` | مقاس: ${item.size}` : "";
+        return `${idx + 1}. ${name}${color}${size} × ${qty} (${price} EGP)`;
+      })
+      .join("\n");
+
+    return [
+      "🛒 *أوردر جديد - ALPHA Store*",
+      "────────────────────",
+      `👤 *الاسم:* ${order.customer_name}`,
+      `📞 *الموبايل:* ${order.customer_phone}`,
+      `📍 *العنوان:* ${order.customer_address}`,
+      order.customer_notes ? `📝 *ملاحظات:* ${order.customer_notes}` : null,
+      "────────────────────",
+      "📦 *المنتجات:*",
+      itemsText || "منتجات السلة",
+      "────────────────────",
+      `💰 *الإجمالي:* ${order.total_price} EGP`
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  window.showOrderSuccessModal = function (order, whatsappUrl) {
+    const modal = document.getElementById("alphaSuccessModal");
+    const box = document.getElementById("alphaOrderSummaryBox");
+    const waLink = document.getElementById("alphaWhatsAppDirectLink");
+
+    const itemsHtml = (order.items || [])
+      .map(
+        (i) =>
+          `<div>• ${i.name || "منتج"} ${i.color ? `(${i.color})` : ""} ${i.size ? `[${i.size}]` : ""} × ${i.qty || 1}</div>`
+      )
+      .join("");
+
+    box.innerHTML = `
+      <div><strong>العميل:</strong> ${order.customer_name}</div>
+      <div><strong>الهاتف:</strong> ${order.customer_phone}</div>
+      <div><strong>العنوان:</strong> ${order.customer_address}</div>
+      <div style="margin-top:6px;"><strong>المنتجات:</strong>${itemsHtml || "—"}</div>
+      <div style="margin-top:6px;font-weight:700;color:#15803d;">الإجمالي: ${order.total_price} EGP</div>
+    `;
+
+    waLink.href = whatsappUrl;
+    modal.classList.add("show");
+  };
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "alphaCloseSuccessBtn") {
+      document.getElementById("alphaSuccessModal").classList.remove("show");
+    }
+  });
+
+  // دالة رئيسية لحفظ الأوردر في Supabase + إرساله واتساب + إظهار Successfully
+  window.submitAlphaOrder = async function (orderPayload) {
+    const sb = window.supabaseClient || window.sb || window._supabase;
+    if (!sb) {
+      throw new Error("Supabase client غير متاح في الصفحة.");
+    }
+
+    const cleanOrder = {
+      customer_name: (orderPayload.customer_name || "").trim(),
+      customer_phone: (orderPayload.customer_phone || "").trim(),
+      customer_address: (orderPayload.customer_address || "").trim(),
+      customer_notes: (orderPayload.customer_notes || "").trim(),
+      items: Array.isArray(orderPayload.items) ? orderPayload.items : [],
+      total_price: Number(orderPayload.total_price || 0),
+      status: "New"
+    };
+
+    const { data, error } = await sb
+      .from("orders")
+      .insert([cleanOrder])
+      .select()
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    const savedOrder = data || cleanOrder;
+    const phone = getAdminWhatsApp();
+    const waText = encodeURIComponent(buildWhatsAppMessage(savedOrder));
+    const waUrl = `https://wa.me/${phone}?text=${waText}`;
+
+    window.showOrderSuccessModal(savedOrder, waUrl);
+
+    try {
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    } catch (_) {}
+
+    if (typeof window.renderCustomerOrders === "function") {
+      window.renderCustomerOrders();
+    }
+
+    return savedOrder;
+  };
+
+  // عرض وتحديث طلبات العملاء في لوحة الإدارة
+  window.renderCustomerOrders = async function (containerId = "customerOrdersContainer") {
+    const container = document.getElementById(containerId);
+    const sb = window.supabaseClient || window.sb || window._supabase;
+    if (!container || !sb) return;
+
+    container.innerHTML = `<div style="opacity:0.75;padding:10px;">جاري تحميل Customer Orders...</div>`;
+
+    const { data: orders, error } = await sb
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.innerHTML = `<div style="color:#f87171;">تعذر تحميل الطلبات: ${error.message}</div>`;
+      return;
+    }
+
+    const currentWa = getAdminWhatsApp();
+
+    container.innerHTML = `
+      <div class="alpha-orders-panel">
+        <div class="alpha-orders-header">
+          <div>
+            <h3 style="margin:0;font-size:18px;">Customer Orders (${(orders || []).length})</h3>
+            <small style="opacity:0.75;">رقم الواتساب المستقبل للطلبات: <strong>+${currentWa}</strong></small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="alphaWaInput" type="text" value="${currentWa}" placeholder="201215232560"
+              style="padding:7px 10px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;width:165px;" />
+            <button type="button" id="alphaSaveWaBtn"
+              style="padding:7px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">
+              حفظ الرقم
+            </button>
+            <button type="button" id="alphaRefreshOrdersBtn"
+              style="padding:7px 12px;border-radius:8px;border:none;background:#374151;color:#fff;font-weight:700;cursor:pointer;">
+              تحديث
+            </button>
+          </div>
+        </div>
+        <div id="alphaOrdersList">
+          ${
+            !orders || orders.length === 0
+              ? `<div style="opacity:0.7;padding:12px 0;">لا توجد طلبات مسجلة حتى الآن.</div>`
+              : orders
+                  .map((ord) => {
+                    const listItems = (ord.items || [])
+                      .map(
+                        (it) =>
+                          `<li>${it.name || "منتج"} ${it.color ? `— لون: ${it.color}` : ""} ${it.size ? `— مقاس: ${it.size}` : ""} × ${it.qty || 1} (${it.price || 0} EGP)</li>`
+                      )
+                      .join("");
+                    const dateStr = ord.created_at
+                      ? new Date(ord.created_at).toLocaleString("ar-EG")
+                      : "";
+                    const waLink = `https://wa.me/${getAdminWhatsApp()}?text=${encodeURIComponent(buildWhatsAppMessage(ord))}`;
+
+                    return `
+                      <div class="alpha-order-card" data-order-id="${ord.id}">
+                        <div class="alpha-order-top">
+                          <div>
+                            <strong>${ord.customer_name}</strong> • <span dir="ltr">${ord.customer_phone}</span>
+                            <div style="font-size:12px;opacity:0.7;">${dateStr}</div>
+                          </div>
+                          <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="alpha-badge">${ord.status || "New"}</span>
+                            <strong style="color:#4ade80;">${ord.total_price} EGP</strong>
+                          </div>
+                        </div>
+                        <div style="font-size:13px;margin-bottom:6px;"><strong>العنوان:</strong> ${ord.customer_address}</div>
+                        ${ord.customer_notes ? `<div style="font-size:13px;margin-bottom:6px;opacity:0.85;"><strong>ملاحظات:</strong> ${ord.customer_notes}</div>` : ""}
+                        <ul style="margin:6px 0 10px;padding-right:18px;font-size:13px;">${listItems}</ul>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                          <a href="${waLink}" target="_blank" rel="noopener"
+                             style="padding:6px 11px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:700;">
+                            فتح على واتساب
+                          </a>
+                          <select class="alpha-status-select" data-id="${ord.id}"
+                            style="padding:6px 10px;border-radius:8px;background:#1f2937;color:#fff;border:1px solid #4b5563;font-size:12px;">
+                            <option value="New" ${ord.status === "New" ? "selected" : ""}>New</option>
+                            <option value="Confirmed" ${ord.status === "Confirmed" ? "selected" : ""}>Confirmed</option>
+                            <option value="Shipped" ${ord.status === "Shipped" ? "selected" : ""}>Shipped</option>
+                            <option value="Delivered" ${ord.status === "Delivered" ? "selected" : ""}>Delivered</option>
+                            <option value="Cancelled" ${ord.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+                          </select>
+                          <button type="button" class="alpha-delete-order-btn" data-id="${ord.id}"
+                            style="padding:6px 11px;border-radius:8px;background:#dc2626;color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;">
+                            حذف
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")
+          }
+        </div>
+      </div>
+    `;
+
+    document.getElementById("alphaSaveWaBtn")?.addEventListener("click", () => {
+      const val = document.getElementById("alphaWaInput")?.value || "";
+      if (window.setAlphaAdminWhatsApp(val)) {
+        alert("تم حفظ رقم الواتساب بنجاح");
+        window.renderCustomerOrders(containerId);
+      } else {
+        alert("من فضلك أدخل رقماً صحيحاً بصيغة دولية بدون +");
+      }
+    });
+
+    document.getElementById("alphaRefreshOrdersBtn")?.addEventListener("click", () => {
+      window.renderCustomerOrders(containerId);
+    });
+
+    container.querySelectorAll(".alpha-status-select").forEach((sel) => {
+      sel.addEventListener("change", async () => {
+        const id = sel.getAttribute("data-id");
+        await sb.from("orders").update({ status: sel.value }).eq("id", id);
+        window.renderCustomerOrders(containerId);
+      });
+    });
+
+    container.querySelectorAll(".alpha-delete-order-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        if (!confirm("هل أنت متأكد من حذف هذا الأوردر؟")) return;
+        await sb.from("orders").delete().eq("id", id);
+        window.renderCustomerOrders(containerId);
+      });
+    });
+  };
+})();
+</script>
