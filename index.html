@@ -1,420 +1,1315 @@
-<!-- ضع هذا الـ Style داخل <head> أو مع تنسيقات الصفحة -->
-<style>
-  #alphaSuccessModal {
-    position: fixed;
-    inset: 0;
-    background: rgba(10, 12, 16, 0.72);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 99999;
-    padding: 16px;
-  }
-  #alphaSuccessModal.show {
-    display: flex;
-  }
-  .alpha-success-card {
-    width: 100%;
-    max-width: 420px;
-    background: #ffffff;
-    color: #111827;
-    border-radius: 22px;
-    padding: 28px 24px;
-    text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-    animation: alphaPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    font-family: inherit;
-  }
-  @keyframes alphaPopIn {
-    from { opacity: 0; transform: scale(0.9) translateY(10px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .alpha-check-circle {
-    width: 74px;
-    height: 74px;
-    margin: 0 auto 16px;
-    border-radius: 50%;
-    background: #dcfce7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.12);
-  }
-  .alpha-check-circle svg {
-    width: 40px;
-    height: 40px;
-    stroke: #16a34a;
-    stroke-width: 3.2;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .alpha-success-title {
-    font-size: 26px;
-    font-weight: 800;
-    color: #15803d;
-    margin: 0 0 6px;
-    letter-spacing: 0.3px;
-  }
-  .alpha-success-sub {
-    font-size: 14px;
-    color: #4b5563;
-    margin: 0 0 18px;
-    line-height: 1.6;
-  }
-  .alpha-order-box {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 12px 14px;
-    text-align: right;
-    font-size: 13px;
-    color: #1f2937;
-    margin-bottom: 18px;
-    max-height: 170px;
-    overflow-y: auto;
-  }
-  .alpha-success-actions {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .alpha-btn-wa {
-    background: #16a34a;
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 11px 18px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .alpha-btn-close {
-    background: #111827;
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 11px 18px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .alpha-orders-panel {
-    margin-top: 20px;
-    background: #111827;
-    color: #f9fafb;
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 16px;
-    padding: 16px;
-  }
-  .alpha-orders-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-  .alpha-order-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-  }
-  .alpha-order-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-  }
-  .alpha-badge {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    background: rgba(34,197,94,0.18);
-    color: #4ade80;
-  }
-</style>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALPHA | Streetwear Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        body.rtl { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-white text-black antialiased selection:bg-black selection:text-white">
 
-<!-- نافذة النجاح Successfully بعلم أخضر -->
-<div id="alphaSuccessModal" role="dialog" aria-modal="true">
-  <div class="alpha-success-card">
-    <div class="alpha-check-circle">
-      <svg viewBox="0 0 24 24">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-    </div>
-    <h2 class="alpha-success-title">Successfully</h2>
-    <p class="alpha-success-sub">تم تسجيل طلبك بنجاح وجارٍ تحويل تفاصيله إلى واتساب.</p>
-    <div id="alphaOrderSummaryBox" class="alpha-order-box"></div>
-    <div class="alpha-success-actions">
-      <a id="alphaWhatsAppDirectLink" href="#" target="_blank" rel="noopener" class="alpha-btn-wa">
-        إرسال على واتساب
-      </a>
-      <button type="button" id="alphaCloseSuccessBtn" class="alpha-btn-close">تم</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  // الرقم المضبوط تلقائياً للتحويل على واتساب: 01215232560 -> 201215232560
-  const DEFAULT_WHATSAPP = localStorage.getItem("ALPHA_ADMIN_WHATSAPP") || "201215232560";
-
-  function getAdminWhatsApp() {
-    return (localStorage.getItem("ALPHA_ADMIN_WHATSAPP") || DEFAULT_WHATSAPP).replace(/[^\d]/g, "");
-  }
-
-  window.setAlphaAdminWhatsApp = function (phone) {
-    const clean = String(phone || "").replace(/[^\d]/g, "");
-    if (!clean) return false;
-    localStorage.setItem("ALPHA_ADMIN_WHATSAPP", clean);
-    return true;
-  };
-
-  function buildWhatsAppMessage(order) {
-    const itemsText = (order.items || [])
-      .map((item, idx) => {
-        const name = item.name || item.title || "منتج";
-        const qty = item.qty || item.quantity || 1;
-        const price = item.price || 0;
-        const color = item.color ? ` | لون: ${item.color}` : "";
-        const size = item.size ? ` | مقاس: ${item.size}` : "";
-        return `${idx + 1}. ${name}${color}${size} × ${qty} (${price} EGP)`;
-      })
-      .join("\n");
-
-    return [
-      "🛒 *أوردر جديد - ALPHA Store*",
-      "────────────────────",
-      `👤 *الاسم:* ${order.customer_name}`,
-      `📞 *الموبايل:* ${order.customer_phone}`,
-      `📍 *العنوان:* ${order.customer_address}`,
-      order.customer_notes ? `📝 *ملاحظات:* ${order.customer_notes}` : null,
-      "────────────────────",
-      "📦 *المنتجات:*",
-      itemsText || "منتجات السلة",
-      "────────────────────",
-      `💰 *الإجمالي:* ${order.total_price} EGP`
-    ]
-      .filter(Boolean)
-      .join("\n");
-  }
-
-  window.showOrderSuccessModal = function (order, whatsappUrl) {
-    const modal = document.getElementById("alphaSuccessModal");
-    const box = document.getElementById("alphaOrderSummaryBox");
-    const waLink = document.getElementById("alphaWhatsAppDirectLink");
-
-    const itemsHtml = (order.items || [])
-      .map(
-        (i) =>
-          `<div>• ${i.name || "منتج"} ${i.color ? `(${i.color})` : ""} ${i.size ? `[${i.size}]` : ""} × ${i.qty || 1}</div>`
-      )
-      .join("");
-
-    box.innerHTML = `
-      <div><strong>العميل:</strong> ${order.customer_name}</div>
-      <div><strong>الهاتف:</strong> ${order.customer_phone}</div>
-      <div><strong>العنوان:</strong> ${order.customer_address}</div>
-      <div style="margin-top:6px;"><strong>المنتجات:</strong>${itemsHtml || "—"}</div>
-      <div style="margin-top:6px;font-weight:700;color:#15803d;">الإجمالي: ${order.total_price} EGP</div>
-    `;
-
-    waLink.href = whatsappUrl;
-    modal.classList.add("show");
-  };
-
-  document.addEventListener("click", function (e) {
-    if (e.target && e.target.id === "alphaCloseSuccessBtn") {
-      document.getElementById("alphaSuccessModal").classList.remove("show");
-    }
-  });
-
-  // دالة رئيسية لحفظ الأوردر في Supabase + إرساله واتساب + إظهار Successfully
-  window.submitAlphaOrder = async function (orderPayload) {
-    const sb = window.supabaseClient || window.sb || window._supabase;
-    if (!sb) {
-      throw new Error("Supabase client غير متاح في الصفحة.");
-    }
-
-    const cleanOrder = {
-      customer_name: (orderPayload.customer_name || "").trim(),
-      customer_phone: (orderPayload.customer_phone || "").trim(),
-      customer_address: (orderPayload.customer_address || "").trim(),
-      customer_notes: (orderPayload.customer_notes || "").trim(),
-      items: Array.isArray(orderPayload.items) ? orderPayload.items : [],
-      total_price: Number(orderPayload.total_price || 0),
-      status: "New"
-    };
-
-    const { data, error } = await sb
-      .from("orders")
-      .insert([cleanOrder])
-      .select()
-      .single();
-
-    if (error) {
-      throw error;
-    }
-
-    const savedOrder = data || cleanOrder;
-    const phone = getAdminWhatsApp();
-    const waText = encodeURIComponent(buildWhatsAppMessage(savedOrder));
-    const waUrl = `https://wa.me/${phone}?text=${waText}`;
-
-    window.showOrderSuccessModal(savedOrder, waUrl);
-
-    try {
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-    } catch (_) {}
-
-    if (typeof window.renderCustomerOrders === "function") {
-      window.renderCustomerOrders();
-    }
-
-    return savedOrder;
-  };
-
-  // عرض وتحديث طلبات العملاء في لوحة الإدارة
-  window.renderCustomerOrders = async function (containerId = "customerOrdersContainer") {
-    const container = document.getElementById(containerId);
-    const sb = window.supabaseClient || window.sb || window._supabase;
-    if (!container || !sb) return;
-
-    container.innerHTML = `<div style="opacity:0.75;padding:10px;">جاري تحميل Customer Orders...</div>`;
-
-    const { data: orders, error } = await sb
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      container.innerHTML = `<div style="color:#f87171;">تعذر تحميل الطلبات: ${error.message}</div>`;
-      return;
-    }
-
-    const currentWa = getAdminWhatsApp();
-
-    container.innerHTML = `
-      <div class="alpha-orders-panel">
-        <div class="alpha-orders-header">
-          <div>
-            <h3 style="margin:0;font-size:18px;">Customer Orders (${(orders || []).length})</h3>
-            <small style="opacity:0.75;">رقم الواتساب المستقبل للطلبات: <strong>+${currentWa}</strong></small>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="alphaWaInput" type="text" value="${currentWa}" placeholder="201215232560"
-              style="padding:7px 10px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;width:165px;" />
-            <button type="button" id="alphaSaveWaBtn"
-              style="padding:7px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">
-              حفظ الرقم
-            </button>
-            <button type="button" id="alphaRefreshOrdersBtn"
-              style="padding:7px 12px;border-radius:8px;border:none;background:#374151;color:#fff;font-weight:700;cursor:pointer;">
-              تحديث
-            </button>
-          </div>
+    <!-- Top Announcement Bar -->
+    <div class="bg-black text-white text-xs py-2 px-4 text-center font-medium tracking-wider flex justify-between items-center">
+        <span></span>
+        <span id="announcement-text" data-i18n="announcement">FREE SHIPPING ACROSS EGYPT ON ORDERS OVER 1500 EGP</span>
+        <div class="flex items-center gap-3">
+            <span id="user-display-name" class="text-xs font-bold text-gray-300 hidden"></span>
+            <button id="auth-btn" type="button" onclick="handleAuthButtonClick()" data-i18n="login_btn" class="underline hover:text-gray-300 font-bold px-2 py-0.5 text-xs border border-white/20 rounded">Login</button>
+            <button id="lang-btn" type="button" onclick="toggleLanguage()" class="underline hover:text-gray-300 font-bold px-2 py-0.5 text-xs border border-white/20 rounded">عربي</button>
         </div>
-        <div id="alphaOrdersList">
-          ${
-            !orders || orders.length === 0
-              ? `<div style="opacity:0.7;padding:12px 0;">لا توجد طلبات مسجلة حتى الآن.</div>`
-              : orders
-                  .map((ord) => {
-                    const listItems = (ord.items || [])
-                      .map(
-                        (it) =>
-                          `<li>${it.name || "منتج"} ${it.color ? `— لون: ${it.color}` : ""} ${it.size ? `— مقاس: ${it.size}` : ""} × ${it.qty || 1} (${it.price || 0} EGP)</li>`
-                      )
-                      .join("");
-                    const dateStr = ord.created_at
-                      ? new Date(ord.created_at).toLocaleString("ar-EG")
-                      : "";
-                    const waLink = `https://wa.me/${getAdminWhatsApp()}?text=${encodeURIComponent(buildWhatsAppMessage(ord))}`;
+    </div>
 
-                    return `
-                      <div class="alpha-order-card" data-order-id="${ord.id}">
-                        <div class="alpha-order-top">
-                          <div>
-                            <strong>${ord.customer_name}</strong> • <span dir="ltr">${ord.customer_phone}</span>
-                            <div style="font-size:12px;opacity:0.7;">${dateStr}</div>
-                          </div>
-                          <div style="display:flex;align-items:center;gap:8px;">
-                            <span class="alpha-badge">${ord.status || "New"}</span>
-                            <strong style="color:#4ade80;">${ord.total_price} EGP</strong>
-                          </div>
-                        </div>
-                        <div style="font-size:13px;margin-bottom:6px;"><strong>العنوان:</strong> ${ord.customer_address}</div>
-                        ${ord.customer_notes ? `<div style="font-size:13px;margin-bottom:6px;opacity:0.85;"><strong>ملاحظات:</strong> ${ord.customer_notes}</div>` : ""}
-                        <ul style="margin:6px 0 10px;padding-right:18px;font-size:13px;">${listItems}</ul>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                          <a href="${waLink}" target="_blank" rel="noopener"
-                             style="padding:6px 11px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:700;">
-                            فتح على واتساب
-                          </a>
-                          <select class="alpha-status-select" data-id="${ord.id}"
-                            style="padding:6px 10px;border-radius:8px;background:#1f2937;color:#fff;border:1px solid #4b5563;font-size:12px;">
-                            <option value="New" ${ord.status === "New" ? "selected" : ""}>New</option>
-                            <option value="Confirmed" ${ord.status === "Confirmed" ? "selected" : ""}>Confirmed</option>
-                            <option value="Shipped" ${ord.status === "Shipped" ? "selected" : ""}>Shipped</option>
-                            <option value="Delivered" ${ord.status === "Delivered" ? "selected" : ""}>Delivered</option>
-                            <option value="Cancelled" ${ord.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
-                          </select>
-                          <button type="button" class="alpha-delete-order-btn" data-id="${ord.id}"
-                            style="padding:6px 11px;border-radius:8px;background:#dc2626;color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;">
-                            حذف
-                          </button>
-                        </div>
-                      </div>
-                    `;
-                  })
-                  .join("")
-          }
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-black/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <a href="#" ondblclick="openSellerModal()" class="text-2xl font-black tracking-tighter select-none cursor-pointer" title="Double click for ALPHA Studio">ALPHA<span class="text-gray-400">.</span></a>
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium tracking-wide">
+                    <a href="#shop" data-i18n="shop" class="hover:underline">SHOP</a>
+                    <a href="#about" data-i18n="about" class="hover:underline">ABOUT</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <button type="button" onclick="toggleCart()" class="relative p-2 hover:bg-black/5 rounded-full transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    <span id="cart-count" class="absolute top-0 right-0 bg-black text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
         </div>
-      </div>
-    `;
+    </header>
 
-    document.getElementById("alphaSaveWaBtn")?.addEventListener("click", () => {
-      const val = document.getElementById("alphaWaInput")?.value || "";
-      if (window.setAlphaAdminWhatsApp(val)) {
-        alert("تم حفظ رقم الواتساب بنجاح");
-        window.renderCustomerOrders(containerId);
-      } else {
-        alert("من فضلك أدخل رقماً صحيحاً بصيغة دولية بدون +");
-      }
-    });
+    <!-- Hero Section -->
+    <section class="relative bg-black text-white py-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <span data-i18n="new_drop" class="text-xs font-mono tracking-widest text-gray-400 uppercase border border-gray-800 px-3 py-1 rounded">NEW COLLECTION 2026</span>
+                <h1 id="hero-main-title" data-i18n="hero_title" class="text-4xl sm:text-6xl font-black tracking-tight mt-6 mb-4 leading-tight whitespace-pre-line">BEYOND THE ORDINARY.
 
-    document.getElementById("alphaRefreshOrdersBtn")?.addEventListener("click", () => {
-      window.renderCustomerOrders(containerId);
-    });
+Premium streetwear. Timeless attitude.</h1>
+                <p data-i18n="hero_desc" class="text-gray-400 text-lg mb-8 max-w-md hidden">High quality monochrome essentials designed for everyday comfort and bold statement.</p>
+                <a href="#shop" data-i18n="explore_btn" class="inline-block bg-white text-black font-bold px-8 py-4 text-sm tracking-wider hover:bg-gray-200 transition-colors uppercase">Explore Drop</a>
+            </div>
+            <div id="hero-container-wrapper" class="relative h-[400px] bg-neutral-900 rounded-lg overflow-hidden border border-neutral-800 flex items-center justify-center transition-all duration-300">
+                <img id="hero-img" src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80" alt="Hero Outfit" class="w-full h-full object-cover opacity-80" style="object-position: center center;">
+            </div>
+        </div>
+    </section>
 
-    container.querySelectorAll(".alpha-status-select").forEach((sel) => {
-      sel.addEventListener("change", async () => {
-        const id = sel.getAttribute("data-id");
-        await sb.from("orders").update({ status: sel.value }).eq("id", id);
-        window.renderCustomerOrders(containerId);
-      });
-    });
+    <!-- Shop Grid -->
+    <section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+            <div>
+                <h2 data-i18n="catalog_title" class="text-3xl font-black tracking-tight">ALL PRODUCTS</h2>
+                <p data-i18n="catalog_subtitle" class="text-gray-500 text-sm mt-1">Select your favorite piece, choose color and size.</p>
+            </div>
+            <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0" id="category-filters">
+                <button type="button" onclick="filterCategory('All')" data-i18n="cat_all" class="category-btn active px-4 py-2 text-xs font-bold bg-black text-white transition-all uppercase rounded">All</button>
+                <button type="button" onclick="filterCategory('Hoodies')" data-i18n="cat_hoodies" class="category-btn px-4 py-2 text-xs font-bold bg-gray-100 text-black hover:bg-black hover:text-white transition-all uppercase rounded">Hoodies</button>
+                <button type="button" onclick="filterCategory('T-Shirts')" data-i18n="cat_tshirts" class="category-btn px-4 py-2 text-xs font-bold bg-gray-100 text-black hover:bg-black hover:text-white transition-all uppercase rounded">T-Shirts</button>
+                <button type="button" onclick="filterCategory('Pants')" data-i18n="cat_pants" class="category-btn px-4 py-2 text-xs font-bold bg-gray-100 text-black hover:bg-black hover:text-white transition-all uppercase rounded">Pants</button>
+            </div>
+        </div>
 
-    container.querySelectorAll(".alpha-delete-order-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const id = btn.getAttribute("data-id");
-        if (!confirm("هل أنت متأكد من حذف هذا الأوردر؟")) return;
-        await sb.from("orders").delete().eq("id", id);
-        window.renderCustomerOrders(containerId);
-      });
-    });
-  };
-})();
-</script>
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="bg-neutral-50 border-t border-black/10 py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto text-center space-y-3">
+            <h2 data-i18n="about" class="text-2xl font-black uppercase tracking-tight">ABOUT ALPHA</h2>
+            <p data-i18n="about_desc" class="text-gray-600 text-sm leading-relaxed">ALPHA crafts minimal, high-weight streetwear built for daily movement, clean silhouettes, and lasting comfort.</p>
+        </div>
+    </section>
+
+    <!-- Customer Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden">
+        <div class="bg-white text-black w-full max-w-md rounded-lg p-6 shadow-2xl relative">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 font-bold">✕</button>
+            <h3 data-i18n="auth_title" class="text-xl font-black mb-2 uppercase">Sign in to ALPHA</h3>
+            <p data-i18n="auth_desc" class="text-xs text-gray-500 mb-6">Sign in with your Google account to sync your cart, chat, and owner studio.</p>
+
+            <div class="space-y-4">
+                <button type="button" onclick="loginWithGoogle()" class="w-full bg-black text-white font-bold py-3 text-sm uppercase rounded hover:bg-neutral-800 transition-colors">
+                    Continue with Google
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Drawer -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+            <div class="w-screen max-w-md bg-white text-black p-6 flex flex-col shadow-2xl">
+                <div class="flex items-center justify-between pb-4 border-b border-black/10">
+                    <h3 data-i18n="cart_title" class="text-lg font-black tracking-tight">YOUR SHOPPING BAG</h3>
+                    <button type="button" onclick="toggleCart()" class="p-2 hover:bg-black/5 rounded-full">✕</button>
+                </div>
+                <div id="cart-items" class="flex-1 overflow-y-auto py-4 space-y-4"></div>
+                <div class="border-t border-black/10 pt-4 space-y-4">
+                    <div class="flex justify-between items-center text-sm font-medium">
+                        <span data-i18n="subtotal">Subtotal</span>
+                        <span id="cart-subtotal" class="font-bold">0 EGP</span>
+                    </div>
+                    <button type="button" onclick="openCheckout()" data-i18n="checkout_btn" class="w-full bg-black text-white font-bold py-4 text-sm hover:bg-neutral-800 transition-colors uppercase">Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden">
+        <div class="bg-white text-black w-full max-w-2xl rounded-lg overflow-hidden shadow-2xl relative grid grid-cols-1 md:grid-cols-2">
+            <button type="button" onclick="closeProductModal()" class="absolute top-4 right-4 z-10 bg-white/80 p-2 rounded-full font-bold">✕</button>
+            <div class="bg-gray-100 h-80 md:h-full flex items-center justify-center relative">
+                <img id="modal-img" src="" alt="Product" class="w-full h-full object-cover transition-all duration-300">
+                <span id="modal-img-out-badge" data-i18n="out_of_stock_badge" class="hidden absolute inset-0 bg-black/60 text-white font-black text-sm uppercase flex items-center justify-center tracking-widest text-center p-2">OUT OF STOCK</span>
+            </div>
+            <div class="p-6 flex flex-col justify-between">
+                <div>
+                    <span id="modal-category" class="text-xs font-mono text-gray-500 uppercase"></span>
+                    <h3 id="modal-title" class="text-2xl font-black mt-1"></h3>
+                    <div class="flex items-center gap-3 mt-2">
+                        <span id="modal-price" class="text-xl font-bold"></span>
+                        <span id="modal-original-price" class="text-sm text-gray-400 line-through"></span>
+                        <span id="modal-discount-badge" class="bg-black text-white text-[10px] font-bold px-2 py-0.5 rounded hidden"></span>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <label class="block text-xs font-bold uppercase mb-2"><span data-i18n="color_label">Select Color</span> (<span id="selected-color-name" class="text-gray-500"></span>):</label>
+                        <div id="modal-colors" class="flex flex-wrap gap-2.5"></div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label data-i18n="size_label" class="block text-xs font-bold uppercase mb-2">Select Size:</label>
+                        <div id="modal-sizes" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div id="stock-status-banner" class="mt-5 p-2.5 rounded text-xs font-bold text-center border"></div>
+                </div>
+
+                <button type="button" id="add-to-bag-btn" onclick="confirmAddToCart()" data-i18n="add_to_bag" class="w-full bg-black text-white font-bold py-3 mt-6 hover:bg-neutral-800 transition-colors uppercase text-sm">Add To Bag</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden">
+        <div class="bg-white text-black w-full max-w-md rounded-lg p-6 shadow-2xl relative">
+            <button type="button" onclick="closeCheckout()" class="absolute top-4 right-4 font-bold">✕</button>
+            <h3 data-i18n="complete_order_title" class="text-xl font-black mb-4 uppercase">Complete Your Order</h3>
+            <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-4">
+                <div>
+                    <label data-i18n="order_name" class="block text-xs font-bold uppercase mb-1">Full Name</label>
+                    <input type="text" id="order-name" required class="w-full border border-black/20 p-2.5 text-sm rounded focus:outline-none focus:border-black">
+                </div>
+                <div>
+                    <label data-i18n="order_phone" class="block text-xs font-bold uppercase mb-1">Phone Number</label>
+                    <input type="tel" id="order-phone" required class="w-full border border-black/20 p-2.5 text-sm rounded focus:outline-none focus:border-black">
+                </div>
+                <div>
+                    <label data-i18n="order_address" class="block text-xs font-bold uppercase mb-1">Shipping Address / City</label>
+                    <textarea id="order-address" required rows="2" class="w-full border border-black/20 p-2.5 text-sm rounded focus:outline-none focus:border-black"></textarea>
+                </div>
+                <button type="submit" data-i18n="place_order_btn" class="w-full bg-black text-white font-bold py-3 text-sm uppercase hover:bg-neutral-800 transition-colors">Place Order (Cash on Delivery)</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Secret Seller Admin Studio (Exact Original Design) -->
+    <div id="seller-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-white text-black w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-xl p-6 shadow-2xl relative">
+            <button type="button" onclick="closeSellerModal()" class="absolute top-4 right-4 font-bold text-lg p-2 bg-gray-100 rounded-full hover:bg-black hover:text-white transition-colors">✕</button>
+            
+            <div id="seller-login-view" class="max-w-md mx-auto py-12 text-center">
+                <h3 class="text-2xl font-black mb-2 uppercase">ALPHA Secret Seller Studio</h3>
+                <p class="text-xs text-gray-500 mb-6">Enter admin passcode to access analytics & studio (default: 1234)</p>
+                <input type="password" id="seller-pass" placeholder="Passcode" class="w-full border border-black/20 p-3 mb-4 rounded text-sm text-center font-mono">
+                <button type="button" onclick="verifySeller()" class="w-full bg-black text-white font-bold py-3 text-sm uppercase rounded">Login Dashboard</button>
+            </div>
+
+            <div id="seller-dashboard" class="hidden space-y-8">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-black/10 pb-4 gap-4">
+                    <div>
+                        <h3 class="text-2xl font-black uppercase">ALPHA Dashboard & Studio</h3>
+                        <p class="text-xs text-gray-500">Store settings, banner, hero text, private chats & analytics.</p>
+                    </div>
+                    <button type="button" onclick="logoutSeller()" class="text-xs underline font-bold px-4 py-2 bg-gray-100 rounded">Logout</button>
+                </div>
+
+                <!-- Store Customization (Hero Title, Announcement & Image Settings) -->
+                <div class="bg-neutral-50 p-6 rounded-xl border border-black/10 space-y-4">
+                    <h4 class="font-bold text-base uppercase">Store Front Settings (Hero Content & Banner)</h4>
+                    
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Top Announcement Text (شريط الإعلانات المتحرك العلوي)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="admin-announcement-input" placeholder="Announcement text..." class="flex-1 border border-black/20 p-2.5 rounded bg-white text-xs">
+                            <button type="button" onclick="updateAnnouncementText()" class="bg-black text-white font-bold px-4 py-2 uppercase text-xs rounded hover:bg-neutral-800">Update</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Hero Main Title (العنوان الرئيسي في الجزء الأسود)</label>
+                        <div class="flex gap-2">
+                            <textarea id="admin-hero-title-input" rows="3" placeholder="Main title..." class="flex-1 border border-black/20 p-2.5 rounded bg-white text-xs"></textarea>
+                            <button type="button" onclick="updateHeroMainTitle()" class="bg-black text-white font-bold px-4 py-2 uppercase text-xs rounded hover:bg-neutral-800">Update Title</button>
+                        </div>
+                    </div>
+
+                    <hr class="border-black/10 my-2">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Choose Image from PC</label>
+                            <input type="file" id="admin-hero-file" accept="image/*" class="w-full border border-black/20 p-2 rounded bg-white text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Image Fit Mode (Crop / Fill)</label>
+                            <select id="admin-hero-fit" class="w-full border border-black/20 p-2.5 rounded bg-white text-xs font-bold">
+                                <option value="object-cover" selected>Cover (Crop to fill frame)</option>
+                                <option value="object-contain">Contain (Show whole image)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-1">Focus Part (Crop Position)</label>
+                            <select id="admin-hero-position" class="w-full border border-black/20 p-2.5 rounded bg-white text-xs font-bold">
+                                <option value="center center">Center (Middle)</option>
+                                <option value="top center">Top Part (Upper)</option>
+                                <option value="bottom center">Bottom Part (Lower)</option>
+                                <option value="left center">Left Side</option>
+                                <option value="right center">Right Side</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" onclick="uploadHeroImageFile()" class="w-full bg-black text-white font-bold px-6 py-3 uppercase text-xs rounded hover:bg-neutral-800">Apply & Update Hero Banner</button>
+                </div>
+
+                <!-- Analytics Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-neutral-50 p-4 rounded-lg border border-black/10">
+                        <span class="text-xs font-mono text-gray-500 uppercase">Total Sold Pieces</span>
+                        <h4 id="stat-sold" class="text-3xl font-black mt-1">0</h4>
+                    </div>
+                    <div class="bg-neutral-50 p-4 rounded-lg border border-black/10">
+                        <span class="text-xs font-mono text-gray-500 uppercase">Returned / Exchanged</span>
+                        <h4 id="stat-returned" class="text-3xl font-black mt-1">0</h4>
+                    </div>
+                    <div class="bg-neutral-50 p-4 rounded-lg border border-black/10">
+                        <span class="text-xs font-mono text-gray-500 uppercase">Total Visits</span>
+                        <h4 id="stat-visits" class="text-3xl font-black mt-1">0</h4>
+                    </div>
+                    <div class="bg-neutral-50 p-4 rounded-lg border border-black/10">
+                        <span class="text-xs font-mono text-gray-500 uppercase">Conversion Rate</span>
+                        <h4 id="stat-conversion" class="text-3xl font-black mt-1">0%</h4>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-4 rounded-lg border border-black/10">
+                        <h4 class="font-bold text-sm uppercase mb-4">Sales Over Time</h4>
+                        <canvas id="salesChart" height="180"></canvas>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border border-black/10">
+                        <h4 class="font-bold text-sm uppercase mb-4">Most Visited Products</h4>
+                        <canvas id="visitsChart" height="180"></canvas>
+                    </div>
+                </div>
+
+                <!-- Product Creator -->
+                <div class="bg-neutral-50 p-6 rounded-xl border border-black/10 space-y-6">
+                    <h4 class="font-bold text-base uppercase">Product Creator (Multi-Color Images & Stock Control)</h4>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                        <input type="text" id="p-name" placeholder="Product Name" class="border border-black/20 p-3 rounded bg-white">
+                        <select id="p-cat" class="border border-black/20 p-3 rounded bg-white">
+                            <option value="Hoodies">Hoodies</option>
+                            <option value="T-Shirts">T-Shirts</option>
+                            <option value="Pants">Pants</option>
+                        </select>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="p-price" placeholder="Original Price" class="border border-black/20 p-3 rounded bg-white">
+                            <input type="number" id="p-sale" placeholder="Discount Price" class="border border-black/20 p-3 rounded bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Color Variants Builder -->
+                    <div class="bg-white p-4 rounded-lg border border-black/10 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-bold uppercase">1. Color Variants & Images:</label>
+                            <button type="button" onclick="addColorVariantRow()" class="bg-black text-white text-xs font-bold px-3 py-1.5 rounded">+ Add Color</button>
+                        </div>
+                        <div id="color-variants-container" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Sizes & Availability Builder -->
+                    <div class="bg-white p-4 rounded-lg border border-black/10 space-y-3">
+                        <label class="block text-xs font-bold uppercase">2. Sizes & Stock Control:</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs" id="sizes-builder-grid"></div>
+                    </div>
+
+                    <div class="flex gap-4 pt-2">
+                        <button type="button" onclick="submitMultiProduct('publish')" class="flex-1 bg-black text-white font-bold py-3.5 uppercase text-xs rounded hover:bg-neutral-800">Publish to Site Now</button>
+                        <button type="button" onclick="submitMultiProduct('draft')" class="flex-1 bg-gray-200 text-black font-bold py-3.5 uppercase text-xs rounded hover:bg-gray-300">Save as Draft</button>
+                    </div>
+                </div>
+
+                <!-- Drafts & Active Products Management -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="border border-black/10 p-4 rounded-lg bg-white">
+                        <h4 class="font-bold text-sm uppercase mb-3 text-neutral-600">Drafts</h4>
+                        <div id="admin-drafts-list" class="space-y-3 text-xs max-h-72 overflow-y-auto"></div>
+                    </div>
+                    <div class="border border-black/10 p-4 rounded-lg bg-white">
+                        <h4 class="font-bold text-sm uppercase mb-3">Published Products & Stock Toggles</h4>
+                        <div id="admin-products-list" class="space-y-3 text-xs max-h-72 overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <!-- Customer Orders & Private Customer Chats Admin -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="border border-black/10 p-4 rounded-lg bg-white">
+                        <h4 class="font-bold text-sm uppercase mb-3">Customer Orders & Returns</h4>
+                        <div id="admin-orders-list" class="space-y-3 text-xs max-h-60 overflow-y-auto"></div>
+                    </div>
+                    <div class="border border-black/10 p-4 rounded-lg bg-white">
+                        <h4 class="font-bold text-sm uppercase mb-3">Private Customer Chats (Select User)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 h-60">
+                            <div id="admin-users-chat-list" class="border-r border-black/10 pr-2 overflow-y-auto space-y-1 text-xs"></div>
+                            <div class="sm:col-span-2 flex flex-col h-full">
+                                <div id="admin-active-chat-messages" class="flex-1 bg-gray-50 p-2 rounded overflow-y-auto space-y-2 text-xs mb-2"></div>
+                                <div class="flex gap-1">
+                                    <input type="text" id="admin-chat-reply" placeholder="Reply to this user..." class="flex-1 border border-black/20 p-2 text-xs rounded">
+                                    <button type="button" onclick="sendAdminReply()" class="bg-black text-white px-3 py-2 text-xs font-bold uppercase rounded">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Chat Widget -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <button type="button" onclick="toggleChatWidget()" class="bg-black text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+        </button>
+        <div id="chat-widget-box" class="absolute bottom-16 right-0 w-80 bg-white text-black border border-black/20 rounded-lg shadow-2xl hidden flex flex-col h-96">
+            <div class="bg-black text-white p-4 flex justify-between items-center rounded-t-lg">
+                <span data-i18n="support_title" class="font-bold text-sm">ALPHA Live Support</span>
+                <button type="button" onclick="toggleChatWidget()" class="text-sm">✕</button>
+            </div>
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs"></div>
+            <div class="p-3 border-t border-black/10 flex gap-2">
+                <input type="text" id="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Type a message..." class="flex-1 border border-black/20 p-2 text-xs rounded focus:outline-none focus:border-black" onkeypress="if(event.key==='Enter')sendCustomerMessage()">
+                <button type="button" onclick="sendCustomerMessage()" data-i18n="send_btn" class="bg-black text-white px-4 py-2 text-xs font-bold uppercase rounded">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://ogozkdrdiqssfvhhdxma.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_72ia_95fGO-Ji1eC84QmKg_SaH0CJKS';
+        const OWNER_EMAIL = 'felom4481@gmail.com';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const SIZES_LIST = ["S", "M", "L", "XL"];
+        let currentLang = 'en';
+        let activeCategory = 'All';
+        let cart = JSON.parse(localStorage.getItem('alpha_cart') || '[]');
+        let products = [];
+        let orders = JSON.parse(localStorage.getItem('alpha_orders') || '[]');
+        let chats = JSON.parse(localStorage.getItem('alpha_chats') || '{"guest":["Welcome to ALPHA Support! How can we help?"]}');
+        let currentUser = null;
+        let isOwnerAuthenticated = false;
+        let selectedAdminUser = null;
+        let activeModalProduct = null;
+        let selectedColorIndex = 0;
+        let selectedSize = null;
+        let salesChartInst = null;
+        let visitsChartInst = null;
+
+        let storeSettings = JSON.parse(localStorage.getItem('alpha_settings') || 'null') || {
+            announcementEn: "FREE SHIPPING ACROSS EGYPT ON ORDERS OVER 1500 EGP",
+            announcementAr: "شحن مجاني لجميع محافظات مصر للطلبات التي تتجاوز 1500 جنيه",
+            heroTitleEn: "BEYOND THE ORDINARY.\n\nPremium streetwear. Timeless attitude.",
+            heroTitleAr: "ما وراء المألوف.\n\nأزياء شارع فاخرة وحضور دائم.",
+            heroImg: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80",
+            heroFit: "object-cover",
+            heroPos: "center center",
+            visits: 155
+        };
+
+        const translations = {
+            en: {
+                announcement: storeSettings.announcementEn,
+                hero_title: storeSettings.heroTitleEn,
+                shop: "SHOP",
+                about: "ABOUT",
+                about_desc: "ALPHA crafts minimal, high-weight streetwear built for daily movement, clean silhouettes, and lasting comfort.",
+                new_drop: "NEW COLLECTION 2026",
+                explore_btn: "Explore Drop",
+                catalog_title: "ALL PRODUCTS",
+                catalog_subtitle: "Select your favorite piece, choose color and size.",
+                cart_title: "YOUR SHOPPING BAG",
+                subtotal: "Subtotal",
+                checkout_btn: "Proceed to Checkout",
+                out_of_stock_badge: "OUT OF STOCK",
+                color_label: "Select Color",
+                size_label: "Select Size",
+                add_to_bag: "Add To Bag",
+                sold_out_btn: "Out of Stock",
+                size_sold_out_btn: "Size Sold Out",
+                login_btn: "Login",
+                logout_btn: "Logout",
+                cat_all: "All",
+                cat_hoodies: "Hoodies",
+                cat_tshirts: "T-Shirts",
+                cat_pants: "Pants",
+                auth_title: "Sign in to ALPHA",
+                auth_desc: "Sign in with your Google account to sync your cart, chat, and owner studio.",
+                complete_order_title: "Complete Your Order",
+                order_name: "Full Name",
+                order_phone: "Phone Number",
+                order_address: "Shipping Address / City",
+                place_order_btn: "Place Order (Cash on Delivery)",
+                support_title: "ALPHA Live Support",
+                chat_placeholder: "Type a message...",
+                send_btn: "Send"
+            },
+            ar: {
+                announcement: storeSettings.announcementAr,
+                hero_title: storeSettings.heroTitleAr,
+                shop: "المتجر",
+                about: "عن ألفا",
+                about_desc: "ألفا تقدم أزياء شارع عملية بخامات ثقيلة وقصّات دقيقة تناسب الاستخدام اليومي.",
+                new_drop: "تشكيلة جديدة 2026",
+                explore_btn: "استكشف التشكيلة",
+                catalog_title: "جميع المنتجات",
+                catalog_subtitle: "اختر القطعة المناسبة وحدد اللون والمقاس.",
+                cart_title: "حقيبة التسوق",
+                subtotal: "الإجمالي الفرعي",
+                checkout_btn: "إتمام الطلب",
+                out_of_stock_badge: "نفدت الكمية",
+                color_label: "اختر اللون",
+                size_label: "اختر المقاس",
+                add_to_bag: "أضف إلى الحقيبة",
+                sold_out_btn: "نفدت الكمية",
+                size_sold_out_btn: "المقاس غير متاح",
+                login_btn: "دخول",
+                logout_btn: "خروج",
+                cat_all: "الكل",
+                cat_hoodies: "هوديز",
+                cat_tshirts: "تيشيرتات",
+                cat_pants: "بناطيل",
+                auth_title: "تسجيل الدخول إلى ALPHA",
+                auth_desc: "سجل دخولك بحساب جوجل لمزامنة سلتك ومحادثتك الخاصة وفتح لوحة الإدارة.",
+                complete_order_title: "إتمام طلبك",
+                order_name: "الاسم الكامل",
+                order_phone: "رقم الهاتف",
+                order_address: "العنوان / المدينة",
+                place_order_btn: "تأكيد الطلب (الدفع عند الاستلام)",
+                support_title: "دعم ALPHA المباشر",
+                chat_placeholder: "اكتب رسالتك...",
+                send_btn: "إرسال"
+            }
+        };
+
+        function saveLocal() {
+            localStorage.setItem('alpha_cart', JSON.stringify(cart));
+            localStorage.setItem('alpha_orders', JSON.stringify(orders));
+            localStorage.setItem('alpha_chats', JSON.stringify(chats));
+            localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
+        }
+
+        function normalizeProductRow(row) {
+            let meta = {};
+            if (typeof row.description === 'string' && row.description.trim().startsWith('{')) {
+                try { meta = JSON.parse(row.description); } catch (_) {}
+            }
+
+            const rawPrice = Number(row.price) || 0;
+            const colors = Array.isArray(meta.colors) && meta.colors.length
+                ? meta.colors
+                : [{
+                    name: meta.colorName || "Black",
+                    hex: meta.colorHex || "#111111",
+                    img: row.image_url || "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
+                }];
+
+            const sizes = meta.sizes && typeof meta.sizes === 'object'
+                ? meta.sizes
+                : { S: true, M: true, L: true, XL: true };
+
+            return {
+                id: row.id,
+                name: row.name || "ALPHA Piece",
+                category: meta.category || "Hoodies",
+                price: meta.originalPrice ? Number(meta.originalPrice) : rawPrice,
+                salePrice: meta.salePrice ? Number(meta.salePrice) : null,
+                isDraft: Boolean(row.is_draft ?? meta.isDraft ?? false),
+                outOfStock: Boolean(meta.outOfStock ?? false),
+                visits: Number(meta.visits ?? 0),
+                colors,
+                sizes,
+                _rawRow: row
+            };
+        }
+
+        async function fetchProductsFromSupabase() {
+            const { data, error } = await supabaseClient
+                .from('price')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (!error && Array.isArray(data)) {
+                products = data.map(normalizeProductRow);
+            }
+            renderProducts();
+            if (isOwnerAuthenticated) renderSellerDashboard();
+        }
+
+        function applyTranslations() {
+            const dict = translations[currentLang];
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.body.classList.toggle('rtl', currentLang === 'ar');
+            document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] !== undefined) el.textContent = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key] !== undefined) el.placeholder = dict[key];
+            });
+            updateAuthUI();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            applyTranslations();
+            renderProducts();
+            renderCart();
+        }
+
+        function applyHeroSettings() {
+            const img = document.getElementById('hero-img');
+            img.src = storeSettings.heroImg;
+            img.className = `w-full h-full ${storeSettings.heroFit} opacity-80 transition-all duration-300`;
+            img.style.objectPosition = storeSettings.heroPos;
+            document.getElementById('hero-main-title').textContent = currentLang === 'ar' ? storeSettings.heroTitleAr : storeSettings.heroTitleEn;
+            document.getElementById('announcement-text').textContent = currentLang === 'ar' ? storeSettings.announcementAr : storeSettings.announcementEn;
+        }
+
+        function updateAnnouncementText() {
+            const val = document.getElementById('admin-announcement-input').value.trim();
+            if (!val) return;
+            storeSettings.announcementEn = val;
+            storeSettings.announcementAr = val;
+            saveLocal();
+            applyHeroSettings();
+            alert('Announcement updated!');
+        }
+
+        function updateHeroMainTitle() {
+            const val = document.getElementById('admin-hero-title-input').value;
+            if (!val.trim()) return;
+            storeSettings.heroTitleEn = val;
+            storeSettings.heroTitleAr = val;
+            saveLocal();
+            applyHeroSettings();
+            alert('Hero title updated!');
+        }
+
+        function uploadHeroImageFile() {
+            const fileInput = document.getElementById('admin-hero-file');
+            storeSettings.heroFit = document.getElementById('admin-hero-fit').value;
+            storeSettings.heroPos = document.getElementById('admin-hero-position').value;
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    storeSettings.heroImg = e.target.result;
+                    saveLocal();
+                    applyHeroSettings();
+                    alert('Hero banner updated!');
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                saveLocal();
+                applyHeroSettings();
+                alert('Hero display settings updated!');
+            }
+        }
+
+        function filterCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                const isMatch = btn.getAttribute('onclick')?.includes(`'${cat}'`);
+                btn.classList.toggle('bg-black', isMatch);
+                btn.classList.toggle('text-white', isMatch);
+                btn.classList.toggle('bg-gray-100', !isMatch);
+                btn.classList.toggle('text-black', !isMatch);
+            });
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const published = products.filter(p => !p.isDraft && (activeCategory === 'All' || p.category === activeCategory));
+
+            if (published.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-12">${currentLang === 'ar' ? 'لا توجد منتجات في هذا القسم حالياً.' : 'No products in this category.'}</p>`;
+                return;
+            }
+
+            grid.innerHTML = published.map(p => {
+                const firstColor = (p.colors && p.colors[0]) || { img: '' };
+                const displayPrice = p.salePrice || p.price;
+                const discountPct = p.salePrice && p.price > p.salePrice ? Math.round(((p.price - p.salePrice) / p.price) * 100) : 0;
+
+                return `
+                    <div onclick="openProductModal('${p.id}')" class="group cursor-pointer border border-black/10 rounded-lg overflow-hidden bg-white hover:border-black transition-all">
+                        <div class="relative h-80 bg-gray-100 overflow-hidden">
+                            <img src="${firstColor.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            ${p.outOfStock ? `<div class="absolute inset-0 bg-black/65 text-white flex items-center justify-center font-black text-xs uppercase tracking-widest">${translations[currentLang].out_of_stock_badge}</div>` : ''}
+                            ${discountPct > 0 && !p.outOfStock ? `<span class="absolute top-3 left-3 bg-black text-white text-[10px] font-bold px-2 py-1 rounded">-${discountPct}%</span>` : ''}
+                        </div>
+                        <div class="p-4">
+                            <span class="text-[11px] font-mono text-gray-400 uppercase">${p.category}</span>
+                            <h3 class="font-bold text-base mt-0.5">${p.name}</h3>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="font-black text-sm">${displayPrice} EGP</span>
+                                ${p.salePrice ? `<span class="text-xs text-gray-400 line-through">${p.price} EGP</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5 mt-3">
+                                ${(p.colors || []).map(c => `<span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background:${c.hex || '#111'}" title="${c.name}"></span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openProductModal(id) {
+            const prod = products.find(p => String(p.id) === String(id));
+            if (!prod) return;
+            prod.visits = (prod.visits || 0) + 1;
+            storeSettings.visits = (storeSettings.visits || 0) + 1;
+            saveLocal();
+
+            activeModalProduct = prod;
+            selectedColorIndex = 0;
+            const availableSize = SIZES_LIST.find(s => prod.sizes && prod.sizes[s]);
+            selectedSize = availableSize || null;
+
+            document.getElementById('modal-category').textContent = prod.category;
+            document.getElementById('modal-title').textContent = prod.name;
+            renderModalDetails();
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function renderModalDetails() {
+            const p = activeModalProduct;
+            if (!p) return;
+            const colors = p.colors && p.colors.length ? p.colors : [{ name: "Default", hex: "#111111", img: "" }];
+            const currentColor = colors[selectedColorIndex] || colors[0];
+
+            document.getElementById('modal-img').src = currentColor.img;
+            document.getElementById('selected-color-name').textContent = currentColor.name;
+
+            const activePrice = p.salePrice || p.price;
+            document.getElementById('modal-price').textContent = `${activePrice} EGP`;
+            const origEl = document.getElementById('modal-original-price');
+            const badgeEl = document.getElementById('modal-discount-badge');
+            if (p.salePrice && p.price > p.salePrice) {
+                origEl.textContent = `${p.price} EGP`;
+                origEl.classList.remove('hidden');
+                badgeEl.textContent = `-${Math.round(((p.price - p.salePrice) / p.price) * 100)}%`;
+                badgeEl.classList.remove('hidden');
+            } else {
+                origEl.classList.add('hidden');
+                badgeEl.classList.add('hidden');
+            }
+
+            document.getElementById('modal-colors').innerHTML = colors.map((c, idx) => `
+                <button type="button" onclick="selectModalColor(${idx})" class="w-8 h-8 rounded-full border-2 ${idx === selectedColorIndex ? 'border-black scale-110 ring-2 ring-black/20' : 'border-gray-300'}" style="background:${c.hex || '#111'}" title="${c.name}"></button>
+            `).join('');
+
+            document.getElementById('modal-sizes').innerHTML = SIZES_LIST.map(sz => {
+                const inStock = !p.outOfStock && p.sizes && p.sizes[sz];
+                const isSelected = selectedSize === sz && inStock;
+                return `
+                    <button type="button" ${!inStock ? 'disabled' : `onclick="selectModalSize('${sz}')"`}
+                        class="px-3.5 py-1.5 text-xs font-bold rounded border ${!inStock ? 'bg-gray-100 text-gray-300 border-gray-200 line-through cursor-not-allowed' : isSelected ? 'bg-black text-white border-black' : 'bg-white text-black border-black/20 hover:border-black'}">
+                        ${sz}
+                    </button>
+                `;
+            }).join('');
+
+            const banner = document.getElementById('stock-status-banner');
+            const addBtn = document.getElementById('add-to-bag-btn');
+            const outBadge = document.getElementById('modal-img-out-badge');
+
+            if (p.outOfStock) {
+                outBadge.classList.remove('hidden');
+                banner.className = "mt-5 p-2.5 rounded text-xs font-bold text-center border bg-red-50 text-red-700 border-red-200";
+                banner.textContent = currentLang === 'ar' ? 'هذا المنتج غير متوفر حالياً' : 'This product is currently out of stock.';
+                addBtn.disabled = true;
+                addBtn.textContent = translations[currentLang].sold_out_btn;
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (!selectedSize) {
+                outBadge.classList.add('hidden');
+                banner.className = "mt-5 p-2.5 rounded text-xs font-bold text-center border bg-amber-50 text-amber-800 border-amber-200";
+                banner.textContent = currentLang === 'ar' ? 'جميع المقاسات نفدت' : 'All sizes are currently sold out.';
+                addBtn.disabled = true;
+                addBtn.textContent = translations[currentLang].size_sold_out_btn;
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                outBadge.classList.add('hidden');
+                banner.className = "mt-5 p-2.5 rounded text-xs font-bold text-center border bg-emerald-50 text-emerald-700 border-emerald-200";
+                banner.textContent = currentLang === 'ar' ? `متوفر للشحن الفوري - مقاس ${selectedSize}` : `In Stock & Ready to Ship - Size ${selectedSize}`;
+                addBtn.disabled = false;
+                addBtn.textContent = translations[currentLang].add_to_bag;
+                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function selectModalColor(idx) {
+            selectedColorIndex = idx;
+            renderModalDetails();
+        }
+
+        function selectModalSize(sz) {
+            selectedSize = sz;
+            renderModalDetails();
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+            activeModalProduct = null;
+        }
+
+        function confirmAddToCart() {
+            if (!activeModalProduct || activeModalProduct.outOfStock || !selectedSize) return;
+            const colorObj = (activeModalProduct.colors && activeModalProduct.colors[selectedColorIndex]) || { name: "Default", img: "" };
+            const unitPrice = activeModalProduct.salePrice || activeModalProduct.price;
+
+            const existing = cart.find(item => String(item.productId) === String(activeModalProduct.id) && item.color === colorObj.name && item.size === selectedSize);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    productId: activeModalProduct.id,
+                    name: activeModalProduct.name,
+                    price: unitPrice,
+                    color: colorObj.name,
+                    size: selectedSize,
+                    img: colorObj.img,
+                    qty: 1
+                });
+            }
+            saveLocal();
+            renderCart();
+            closeProductModal();
+            toggleCart();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('hidden');
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const countEl = document.getElementById('cart-count');
+            const subtotalEl = document.getElementById('cart-subtotal');
+
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            countEl.textContent = totalQty;
+            subtotalEl.textContent = `${subtotal} EGP`;
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-400 text-xs py-12">${currentLang === 'ar' ? 'حقيبة التسوق فارغة' : 'Your shopping bag is empty.'}</p>`;
+                return;
+            }
+
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="flex gap-3 border-b border-black/10 pb-3">
+                    <img src="${item.img}" alt="${item.name}" class="w-16 h-20 object-cover rounded bg-gray-100">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-xs">${item.name}</h4>
+                        <p class="text-[11px] text-gray-500">${item.color} • ${item.size}</p>
+                        <p class="font-bold text-xs mt-1">${item.price} EGP</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 border border-black/20 rounded text-xs font-bold">-</button>
+                            <span class="text-xs font-bold">${item.qty}</span>
+                            <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 border border-black/20 rounded text-xs font-bold">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCartQty(idx, delta) {
+            if (!cart[idx]) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            saveLocal();
+            renderCart();
+        }
+
+        function openCheckout() {
+            if (cart.length === 0) return;
+            toggleCart();
+            if (currentUser) {
+                document.getElementById('order-name').value = currentUser.name || '';
+            }
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('order-name').value.trim();
+            const phone = document.getElementById('order-phone').value.trim();
+            const address = document.getElementById('order-address').value.trim();
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const itemsCount = cart.reduce((s, i) => s + i.qty, 0);
+
+            orders.unshift({
+                id: 'ORD-' + Date.now().toString().slice(-5),
+                name,
+                phone,
+                address,
+                total,
+                itemsCount,
+                items: [...cart],
+                status: 'Confirmed',
+                date: new Date().toLocaleDateString()
+            });
+
+            cart = [];
+            saveLocal();
+            renderCart();
+            closeCheckout();
+            alert(currentLang === 'ar' ? 'تم تسجيل طلبك بنجاح!' : 'Order placed successfully!');
+        }
+
+        // Google Auth
+        async function loginWithGoogle() {
+            await supabaseClient.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } }
+            });
+        }
+
+        async function handleAuthButtonClick() {
+            if (currentUser) {
+                await supabaseClient.auth.signOut();
+                currentUser = null;
+                isOwnerAuthenticated = false;
+                updateAuthUI();
+                return;
+            }
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function updateAuthUI() {
+            const btn = document.getElementById('auth-btn');
+            const disp = document.getElementById('user-display-name');
+            if (currentUser) {
+                disp.textContent = currentUser.name;
+                disp.classList.remove('hidden');
+                btn.textContent = translations[currentLang].logout_btn;
+            } else {
+                disp.classList.add('hidden');
+                btn.textContent = translations[currentLang].login_btn;
+            }
+        }
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            if (session && session.user) {
+                const email = (session.user.email || '').toLowerCase().trim();
+                currentUser = {
+                    name: session.user.user_metadata?.full_name || email.split('@')[0],
+                    email
+                };
+                if (!chats[email]) chats[email] = ["Welcome to ALPHA Support!"];
+                saveLocal();
+                updateAuthUI();
+                closeAuthModal();
+                renderChatMessages();
+            } else {
+                currentUser = null;
+                isOwnerAuthenticated = false;
+                updateAuthUI();
+            }
+        });
+
+        function toggleChatWidget() {
+            document.getElementById('chat-widget-box').classList.toggle('hidden');
+            renderChatMessages();
+        }
+
+        function getChatKey() {
+            return currentUser ? currentUser.email : 'guest';
+        }
+
+        function renderChatMessages() {
+            const key = getChatKey();
+            const list = chats[key] || [];
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = list.map(m => `<div class="bg-gray-100 p-2.5 rounded-lg text-black">${m}</div>`).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendCustomerMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const key = getChatKey();
+            if (!chats[key]) chats[key] = [];
+            chats[key].push(`${currentUser ? currentUser.name : 'You'}: ${text}`);
+            input.value = '';
+            saveLocal();
+            renderChatMessages();
+        }
+
+        // Seller Studio
+        function openSellerModal() {
+            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
+                alert(currentLang === 'ar'
+                    ? `هذه اللوحة مخصصة لصاحب المتجر (${OWNER_EMAIL}) فقط. يرجى تسجيل الدخول بحساب جوجل المالك أولاً.`
+                    : `This studio is restricted to ${OWNER_EMAIL}. Please sign in with the owner Google account first.`);
+                document.getElementById('auth-modal').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('seller-modal').classList.remove('hidden');
+            if (isOwnerAuthenticated) {
+                showDashboardView();
+            } else {
+                document.getElementById('seller-login-view').classList.remove('hidden');
+                document.getElementById('seller-dashboard').classList.add('hidden');
+            }
+        }
+
+        function closeSellerModal() {
+            document.getElementById('seller-modal').classList.add('hidden');
+        }
+
+        function showDashboardView() {
+            document.getElementById('seller-login-view').classList.add('hidden');
+            document.getElementById('seller-dashboard').classList.remove('hidden');
+            document.getElementById('admin-announcement-input').value = storeSettings.announcementEn;
+            document.getElementById('admin-hero-title-input').value = storeSettings.heroTitleEn;
+            initProductCreatorBuilder();
+            renderSellerDashboard();
+        }
+
+        function verifySeller() {
+            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
+                alert('Unauthorized account.');
+                return;
+            }
+            const pass = document.getElementById('seller-pass').value;
+            if (pass === '1234') {
+                isOwnerAuthenticated = true;
+                showDashboardView();
+            } else {
+                alert('Incorrect passcode');
+            }
+        }
+
+        function logoutSeller() {
+            isOwnerAuthenticated = false;
+            document.getElementById('seller-dashboard').classList.add('hidden');
+            document.getElementById('seller-login-view').classList.remove('hidden');
+            document.getElementById('seller-pass').value = '';
+        }
+
+        function initProductCreatorBuilder() {
+            const container = document.getElementById('color-variants-container');
+            container.innerHTML = '';
+            addColorVariantRow('Black', '#111111', '');
+
+            const sizeGrid = document.getElementById('sizes-builder-grid');
+            sizeGrid.innerHTML = SIZES_LIST.map(sz => `
+                <label class="flex items-center gap-2 border border-black/15 p-2.5 rounded cursor-pointer bg-neutral-50">
+                    <input type="checkbox" class="size-stock-check accent-black" data-size="${sz}" checked>
+                    <span class="font-bold">${sz}</span>
+                </label>
+            `).join('');
+        }
+
+        function addColorVariantRow(defaultName = '', defaultHex = '#222222', defaultUrl = '') {
+            const container = document.getElementById('color-variants-container');
+            const row = document.createElement('div');
+            row.className = "color-variant-row grid grid-cols-1 sm:grid-cols-4 gap-2 items-center bg-neutral-50 p-2.5 rounded border border-black/10";
+            row.innerHTML = `
+                <input type="text" placeholder="Color Name (e.g. Olive)" value="${defaultName}" class="var-name border border-black/20 p-2 rounded bg-white text-xs">
+                <input type="color" value="${defaultHex}" class="var-hex w-full h-9 border border-black/20 rounded bg-white cursor-pointer">
+                <input type="file" accept="image/*" class="var-file border border-black/20 p-1.5 rounded bg-white text-xs">
+                <div class="flex gap-1">
+                    <input type="text" placeholder="Or Image URL" value="${defaultUrl}" class="var-url flex-1 border border-black/20 p-2 rounded bg-white text-xs">
+                    <button type="button" onclick="this.closest('.color-variant-row').remove()" class="px-2 bg-red-100 text-red-700 font-bold rounded text-xs">✕</button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function submitMultiProduct(mode) {
+            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
+                alert('Unauthorized.');
+                return;
+            }
+            const name = document.getElementById('p-name').value.trim();
+            const category = document.getElementById('p-cat').value;
+            const price = parseFloat(document.getElementById('p-price').value);
+            const saleVal = parseFloat(document.getElementById('p-sale').value);
+            const salePrice = !isNaN(saleVal) && saleVal > 0 ? saleVal : null;
+
+            if (!name || isNaN(price)) {
+                alert('Please enter product name and original price.');
+                return;
+            }
+
+            const rows = Array.from(document.querySelectorAll('.color-variant-row'));
+            const colors = [];
+            for (const row of rows) {
+                const cName = row.querySelector('.var-name').value.trim() || 'Color';
+                const cHex = row.querySelector('.var-hex').value || '#111111';
+                const fileInput = row.querySelector('.var-file');
+                const urlInput = row.querySelector('.var-url').value.trim();
+
+                let imgSrc = urlInput;
+                if (fileInput.files && fileInput.files[0]) {
+                    imgSrc = await readFileAsDataUrl(fileInput.files[0]);
+                }
+                if (imgSrc) colors.push({ name: cName, hex: cHex, img: imgSrc });
+            }
+
+            if (colors.length === 0) {
+                colors.push({
+                    name: "Standard",
+                    hex: "#111111",
+                    img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
+                });
+            }
+
+            const sizesObj = {};
+            document.querySelectorAll('.size-stock-check').forEach(chk => {
+                sizesObj[chk.getAttribute('data-size')] = chk.checked;
+            });
+
+            const metaPayload = JSON.stringify({
+                category,
+                originalPrice: price,
+                salePrice,
+                isDraft: mode === 'draft',
+                outOfStock: false,
+                visits: 0,
+                colors,
+                sizes: sizesObj
+            });
+
+            const { error } = await supabaseClient
+                .from('price')
+                .insert([{
+                    name,
+                    price: salePrice || price,
+                    image_url: colors[0].img,
+                    description: metaPayload,
+                    is_draft: mode === 'draft'
+                }]);
+
+            if (error) {
+                alert('Error saving product: ' + error.message);
+                return;
+            }
+
+            document.getElementById('p-name').value = '';
+            document.getElementById('p-price').value = '';
+            document.getElementById('p-sale').value = '';
+            initProductCreatorBuilder();
+            await fetchProductsFromSupabase();
+            alert(mode === 'draft' ? 'Saved to Drafts!' : 'Published to Store!');
+        }
+
+        async function updateProductMeta(prod, mutator) {
+            mutator(prod);
+            const updatedDesc = JSON.stringify({
+                category: prod.category,
+                originalPrice: prod.price,
+                salePrice: prod.salePrice,
+                isDraft: prod.isDraft,
+                outOfStock: prod.outOfStock,
+                visits: prod.visits || 0,
+                colors: prod.colors,
+                sizes: prod.sizes
+            });
+
+            const { error } = await supabaseClient
+                .from('price')
+                .update({
+                    price: prod.salePrice || prod.price,
+                    image_url: (prod.colors && prod.colors[0]?.img) || '',
+                    description: updatedDesc,
+                    is_draft: prod.isDraft
+                })
+                .eq('id', prod.id);
+
+            if (error) {
+                alert('Update failed: ' + error.message);
+                return;
+            }
+            await fetchProductsFromSupabase();
+        }
+
+        function renderSellerDashboard() {
+            const validOrders = orders.filter(o => o.status !== 'Returned');
+            const returnedOrders = orders.filter(o => o.status === 'Returned');
+            const totalSold = validOrders.reduce((s, o) => s + (o.itemsCount || 1), 0);
+            const totalVisits = Math.max(storeSettings.visits || 0, products.reduce((s, p) => s + (p.visits || 0), 0));
+            const conv = totalVisits > 0 ? ((validOrders.length / totalVisits) * 100).toFixed(1) : '0.0';
+
+            document.getElementById('stat-sold').textContent = totalSold;
+            document.getElementById('stat-returned').textContent = returnedOrders.length;
+            document.getElementById('stat-visits').textContent = totalVisits;
+            document.getElementById('stat-conversion').textContent = `${conv}%`;
+
+            // Drafts
+            const drafts = products.filter(p => p.isDraft);
+            document.getElementById('admin-drafts-list').innerHTML = drafts.length === 0
+                ? '<p class="text-gray-400">No drafts saved.</p>'
+                : drafts.map(d => `
+                    <div class="flex justify-between items-center border border-black/10 p-2.5 rounded bg-neutral-50">
+                        <div>
+                            <div class="font-bold">${d.name}</div>
+                            <div class="text-[11px] text-gray-500">${d.salePrice || d.price} EGP • ${d.category}</div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="publishDraft('${d.id}')" class="px-2.5 py-1 bg-black text-white rounded font-bold">Publish</button>
+                            <button type="button" onclick="deleteProduct('${d.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded font-bold">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+
+            // Published Products
+            const activeProds = products.filter(p => !p.isDraft);
+            document.getElementById('admin-products-list').innerHTML = activeProds.map(p => `
+                <div class="flex justify-between items-center border border-black/10 p-2.5 rounded bg-neutral-50">
+                    <div>
+                        <div class="font-bold">${p.name}</div>
+                        <div class="text-[11px] text-gray-500">${p.salePrice || p.price} EGP • ${p.outOfStock ? 'Out of Stock' : 'In Stock'}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="toggleProductStock('${p.id}')" class="px-2.5 py-1 border border-black/20 bg-white rounded font-bold">${p.outOfStock ? 'Restock' : 'Sold Out'}</button>
+                        <button type="button" onclick="deleteProduct('${p.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded font-bold">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Orders
+            document.getElementById('admin-orders-list').innerHTML = orders.length === 0
+                ? '<p class="text-gray-400">No orders yet.</p>'
+                : orders.map(o => `
+                    <div class="border border-black/10 p-2.5 rounded bg-neutral-50 flex justify-between items-center">
+                        <div>
+                            <div class="font-bold">${o.id} — ${o.name} (${o.total} EGP)</div>
+                            <div class="text-[11px] text-gray-500">${o.phone} • ${o.address} • <span class="font-bold">${o.status}</span></div>
+                        </div>
+                        ${o.status !== 'Returned' ? `<button type="button" onclick="markOrderReturned('${o.id}')" class="px-2 py-1 bg-amber-100 text-amber-900 rounded font-bold">Return</button>` : ''}
+                    </div>
+                `).join('');
+
+            // Chats list
+            const usersListEl = document.getElementById('admin-users-chat-list');
+            const keys = Object.keys(chats);
+            if (!selectedAdminUser && keys.length > 0) selectedAdminUser = keys[0];
+            usersListEl.innerHTML = keys.map(k => `
+                <button type="button" onclick="selectAdminChatUser('${k}')" class="w-full text-left p-2 rounded font-bold truncate ${selectedAdminUser === k ? 'bg-black text-white' : 'hover:bg-gray-100'}">${k}</button>
+            `).join('');
+            renderAdminActiveChat();
+            renderCharts();
+        }
+
+        async function publishDraft(id) {
+            const p = products.find(x => String(x.id) === String(id));
+            if (p) await updateProductMeta(p, item => { item.isDraft = false; });
+        }
+
+        async function toggleProductStock(id) {
+            const p = products.find(x => String(x.id) === String(id));
+            if (p) await updateProductMeta(p, item => { item.outOfStock = !item.outOfStock; });
+        }
+
+        async function deleteProduct(id) {
+            const { error } = await supabaseClient.from('price').delete().eq('id', id);
+            if (error) {
+                alert('Delete failed: ' + error.message);
+                return;
+            }
+            await fetchProductsFromSupabase();
+        }
+
+        function markOrderReturned(orderId) {
+            const o = orders.find(x => x.id === orderId);
+            if (o) { o.status = 'Returned'; saveLocal(); renderSellerDashboard(); }
+        }
+
+        function selectAdminChatUser(key) {
+            selectedAdminUser = key;
+            renderSellerDashboard();
+        }
+
+        function renderAdminActiveChat() {
+            const box = document.getElementById('admin-active-chat-messages');
+            if (!selectedAdminUser || !chats[selectedAdminUser]) {
+                box.innerHTML = '<p class="text-gray-400">Select a conversation.</p>';
+                return;
+            }
+            box.innerHTML = chats[selectedAdminUser].map(m => `<div class="bg-white border border-black/10 p-2 rounded">${m}</div>`).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendAdminReply() {
+            const input = document.getElementById('admin-chat-reply');
+            const text = input.value.trim();
+            if (!text || !selectedAdminUser) return;
+            if (!chats[selectedAdminUser]) chats[selectedAdminUser] = [];
+            chats[selectedAdminUser].push(`ALPHA Team: ${text}`);
+            input.value = '';
+            saveLocal();
+            renderAdminActiveChat();
+            if (getChatKey() === selectedAdminUser) renderChatMessages();
+        }
+
+        function renderCharts() {
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            const visitsCtx = document.getElementById('visitsChart').getContext('2d');
+            if (salesChartInst) salesChartInst.destroy();
+            if (visitsChartInst) visitsChartInst.destroy();
+
+            const validOrders = orders.filter(o => o.status !== 'Returned');
+            const labels = validOrders.length ? validOrders.slice(0, 7).reverse().map(o => o.id) : ['Day 1', 'Day 2', 'Day 3', 'Day 4'];
+            const values = validOrders.length ? validOrders.slice(0, 7).reverse().map(o => o.total) : [950, 1450, 890, 2100];
+
+            salesChartInst = new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{ label: 'Sales (EGP)', data: values, borderColor: '#000000', backgroundColor: 'rgba(0,0,0,0.08)', fill: true, tension: 0.35 }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            const activeProds = products.filter(p => !p.isDraft);
+            visitsChartInst = new Chart(visitsCtx, {
+                type: 'bar',
+                data: {
+                    labels: activeProds.map(p => p.name.slice(0, 14)),
+                    datasets: [{ label: 'Visits', data: activeProds.map(p => p.visits || 0), backgroundColor: '#111111' }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+        }
+
+        // Initial Boot
+        applyTranslations();
+        applyHeroSettings();
+        updateAuthUI();
+        renderCart();
+        renderChatMessages();
+        fetchProductsFromSupabase();
+    </script>
+</body>
+</html>
