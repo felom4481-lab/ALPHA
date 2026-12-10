@@ -1014,17 +1014,31 @@ Premium streetwear. Timeless attitude.</h1>
                 is_draft: isDraft
             };
 
-            const { error } = await supabaseClient.from('price').insert([payload]);
+            const { data, error } = await supabaseClient.from('price').insert([payload]).select();
             if (error) {
                 alert('Failed to save product: ' + error.message);
                 return;
             }
+
+            const insertedRow = Array.isArray(data) && data[0] ? data[0] : Object.assign({ id: Date.now() }, payload);
+            products.unshift(normalizeProduct(insertedRow));
 
             document.getElementById('p-name').value = '';
             document.getElementById('p-price').value = '';
             document.getElementById('p-sale').value = '';
             document.getElementById('color-variants-container').innerHTML = '';
             addColorVariantRow('Black', '#111111', '');
+
+            activeCategory = 'All';
+            filterCategory('All');
+            if (isOwnerAuthenticated) {
+                renderSellerDashboard();
+            }
+            if (!isDraft) {
+                closeSellerModal();
+                document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+            }
+            alert(isDraft ? 'تم حفظ المنتج في المسودات!' : 'تم نشر المنتج ونزل في المتجر بنجاح!');
             await fetchProductsFromSupabase();
         }
 
