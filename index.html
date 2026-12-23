@@ -190,9 +190,8 @@ Premium streetwear. Timeless attitude.</h1>
 
             <div id="seller-login-view" class="max-w-md mx-auto py-12 text-center">
                 <h3 class="text-2xl font-black mb-2 uppercase">ALPHA Secret Seller Studio</h3>
-                <p class="text-xs text-gray-500 mb-6">Enter admin passcode to access analytics & studio (default: 1234)</p>
-                <input type="password" id="seller-pass" placeholder="Passcode" class="w-full border border-black/20 p-3 mb-4 rounded text-sm text-center font-mono">
-                <button type="button" onclick="verifySeller()" class="w-full bg-black text-white font-bold py-3 text-sm uppercase rounded">Login Dashboard</button>
+                <p class="text-xs text-gray-500 mb-6">Owner Google account access only.</p>
+                <button type="button" onclick="verifySeller()" class="w-full bg-black text-white font-bold py-3 text-sm uppercase rounded">Verify Owner Account</button>
             </div>
 
             <div id="seller-dashboard" class="hidden space-y-8">
@@ -371,7 +370,7 @@ Premium streetwear. Timeless attitude.</h1>
     <script>
         const SUPABASE_URL = 'https://ogozkdrdiqssfvhhdxma.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_72ia_95fGO-Ji1eC84QmKg_SaH0CJKS';
-        const OWNER_EMAIL = 'felom4481@gmail.com';
+        const OWNER_EMAIL = 'a06383534@gmail.com';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const SIZES_LIST = ["S", "M", "L", "XL"];
@@ -483,6 +482,10 @@ Premium streetwear. Timeless attitude.</h1>
             localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
         }
 
+        function getChatKey() {
+            return currentUser?.email || 'guest';
+        }
+
         function applyTranslations() {
             translations.en.announcement = storeSettings.announcementEn;
             translations.ar.announcement = storeSettings.announcementAr;
@@ -577,6 +580,7 @@ Premium streetwear. Timeless attitude.</h1>
             if (currentUser) {
                 supabaseClient.auth.signOut().then(() => {
                     currentUser = null;
+                    isOwnerAuthenticated = false;
                     updateAuthUI();
                 });
             } else {
@@ -597,6 +601,9 @@ Premium streetwear. Timeless attitude.</h1>
 
         supabaseClient.auth.onAuthStateChange((_event, session) => {
             currentUser = session?.user || null;
+            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
+                isOwnerAuthenticated = false;
+            }
             updateAuthUI();
         });
 
@@ -647,9 +654,23 @@ Premium streetwear. Timeless attitude.</h1>
             }
             products = (data || []).map(normalizeProduct);
             renderProducts();
-            if (isOwnerAuthenticated) {
+            if (isOwnerAuthenticated && currentUser && currentUser.email === OWNER_EMAIL) {
                 renderSellerDashboard();
             }
+        }
+
+        async function updateProductMeta(prod, mutator) {
+            const nextMeta = { ...prod._meta, variants: prod.variants, sizes: prod.sizes, price: prod.price, salePrice: prod.salePrice, isDraft: prod.isDraft, outOfStock: prod.outOfStock, visits: prod.visits };
+            mutator(nextMeta);
+            const { error } = await supabaseClient
+                .from('price')
+                .update({ description: JSON.stringify(nextMeta) })
+                .eq('id', prod.id);
+            if (error) {
+                alert('Update failed: ' + error.message);
+                return;
+            }
+            await fetchProductsFromSupabase();
         }
 
         function filterCategory(cat) {
@@ -709,8 +730,6 @@ Premium streetwear. Timeless attitude.</h1>
             selectedSize = SIZES_LIST.find(s => prod.sizes[s] !== false) || null;
 
             prod.visits = (prod.visits || 0) + 1;
-            await updateProductMeta(prod, m => { m.visits = prod.visits; }, false);
-
             updateProductModalUI();
             document.getElementById('product-modal').classList.remove('hidden');
         }
@@ -885,16 +904,18 @@ Premium streetwear. Timeless attitude.</h1>
         }
 
         function openSellerModal() {
-            document.getElementById('seller-modal').classList.remove('hidden');
-            if (isOwnerAuthenticated) {
-                document.getElementById('seller-login-view').classList.add('hidden');
-                document.getElementById('seller-dashboard').classList.remove('hidden');
-                syncAdminInputs();
-                renderSellerDashboard();
-            } else {
-                document.getElementById('seller-login-view').classList.remove('hidden');
-                document.getElementById('seller-dashboard').classList.add('hidden');
+            if (!currentUser || currentUser.email !== OWNER_EMAIL) {
+                alert('Access denied. Only the owner Google account can open the seller studio.');
+                return;
             }
+            document.getElementById('seller-modal').classList.remove('hidden');
+            isOwnerAuthenticated = true;
+            document.getElementById('seller-login-view').classList.add('hidden');
+            document.getElementById('seller-dashboard').classList.remove('hidden');
+            initProductCreatorBuilder();
+            syncAdminInputs();
+            renderSellerDashboard();
+            loadOrdersFromSupabase();
         }
 
         function closeSellerModal() {
@@ -902,23 +923,11 @@ Premium streetwear. Timeless attitude.</h1>
         }
 
         function verifySeller() {
-            const pass = document.getElementById('seller-pass').value.trim();
-            if (pass === '1234' || (currentUser && currentUser.email === OWNER_EMAIL)) {
-                isOwnerAuthenticated = true;
-                document.getElementById('seller-login-view').classList.add('hidden');
-                document.getElementById('seller-dashboard').classList.remove('hidden');
-                initProductCreatorBuilder();
-                syncAdminInputs();
-                renderSellerDashboard();
-                loadOrdersFromSupabase();
-            } else {
-                alert('Wrong passcode');
-            }
+            openSellerModal();
         }
 
         function logoutSeller() {
             isOwnerAuthenticated = false;
-            document.getElementById('seller-pass').value = '';
             document.getElementById('seller-dashboard').classList.add('hidden');
             document.getElementById('seller-login-view').classList.remove('hidden');
         }
@@ -970,105 +979,46 @@ Premium streetwear. Timeless attitude.</h1>
         async function submitMultiProduct(mode) {
             const name = document.getElementById('p-name').value.trim();
             const category = document.getElementById('p-cat').value;
-            const origPrice = Number(document.getElementById('p-price').value || 0);
-            const saleVal = document.getElementById('p-sale').value;
-            const salePrice = saleVal ? Number(saleVal) : null;
-
-            if (!name || !origPrice) {
-                alert('Please enter product name and original price.');
+            const price = Number(document.getElementById('p-price').value || 0);
+            const salePrice = Number(document.getElementById('p-sale').value || 0) || null;
+            if (!name || !price) {
+                alert('Enter product name and price.');
                 return;
             }
-
             const variantRows = Array.from(document.querySelectorAll('#color-variants-container .variant-row'));
             const variants = variantRows.map(r => ({
-                name: r.querySelector('.var-name').value.trim() || 'Default',
-                hex: r.querySelector('.var-hex').value || '#111111',
-                img: r.querySelector('.var-url').value.trim() || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'
+                name: r.querySelector('.var-name')?.value.trim() || 'Black',
+                hex: r.querySelector('.var-hex')?.value || '#111111',
+                img: r.querySelector('.var-url')?.value.trim() || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'
             }));
-            if (variants.length === 0) {
-                variants.push({ name: 'Black', hex: '#111111', img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' });
-            }
-
             const sizes = {};
             SIZES_LIST.forEach(sz => {
                 sizes[sz] = Boolean(document.getElementById(`size-avail-${sz}`)?.checked);
             });
-
-            const isDraft = mode === 'draft';
             const meta = {
-                price: origPrice,
+                price,
                 salePrice,
                 variants,
                 sizes,
-                isDraft,
+                isDraft: mode === 'draft',
                 outOfStock: false,
                 visits: 0
             };
-
-            const payload = {
+            const { error } = await supabaseClient.from('price').insert([{
                 name,
                 category,
-                price: salePrice || origPrice,
+                price: salePrice || price,
                 image_url: variants[0].img,
-                description: JSON.stringify(meta),
-                is_draft: isDraft
-            };
-
-            const { data, error } = await supabaseClient.from('price').insert([payload]).select();
+                description: JSON.stringify(meta)
+            }]);
             if (error) {
-                alert('Failed to save product: ' + error.message);
+                alert('Save failed: ' + error.message);
                 return;
             }
-
-            const insertedRow = Array.isArray(data) && data[0] ? data[0] : Object.assign({ id: Date.now() }, payload);
-            products.unshift(normalizeProduct(insertedRow));
-
             document.getElementById('p-name').value = '';
             document.getElementById('p-price').value = '';
             document.getElementById('p-sale').value = '';
-            document.getElementById('color-variants-container').innerHTML = '';
-            addColorVariantRow('Black', '#111111', '');
-
-            activeCategory = 'All';
-            filterCategory('All');
-            if (isOwnerAuthenticated) {
-                renderSellerDashboard();
-            }
-            if (!isDraft) {
-                closeSellerModal();
-                document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
-            }
-            alert(isDraft ? 'تم حفظ المنتج في المسودات!' : 'تم نشر المنتج ونزل في المتجر بنجاح!');
             await fetchProductsFromSupabase();
-        }
-
-        async function updateProductMeta(prod, mutator, refresh = true) {
-            const meta = Object.assign({}, prod._meta || {
-                price: prod.price,
-                salePrice: prod.salePrice,
-                variants: prod.variants,
-                sizes: prod.sizes,
-                isDraft: prod.isDraft,
-                outOfStock: prod.outOfStock,
-                visits: prod.visits || 0
-            });
-            mutator(meta);
-            const { error } = await supabaseClient
-                .from('price')
-                .update({
-                    description: JSON.stringify(meta),
-                    is_draft: Boolean(meta.isDraft),
-                    image_url: meta.variants?.[0]?.img || prod.image_url
-                })
-                .eq('id', prod.id);
-
-            if (!error && refresh) {
-                await fetchProductsFromSupabase();
-            }
-        }
-
-        function getChatKey() {
-            return currentUser?.email || 'guest';
         }
 
         function toggleChatWidget() {
@@ -1077,10 +1027,10 @@ Premium streetwear. Timeless attitude.</h1>
         }
 
         function renderChatMessages() {
-            const box = document.getElementById('chat-messages');
             const key = getChatKey();
-            const list = chats[key] || ['Welcome to ALPHA Support! How can we help?'];
-            box.innerHTML = list.map(m => `<div class="bg-gray-100 p-2.5 rounded-lg">${m}</div>`).join('');
+            const list = chats[key] || chats.guest || [];
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = list.map(m => `<div class="bg-gray-100 p-2 rounded">${m}</div>`).join('');
             box.scrollTop = box.scrollHeight;
         }
 
@@ -1090,12 +1040,12 @@ Premium streetwear. Timeless attitude.</h1>
             if (!text) return;
             const key = getChatKey();
             if (!chats[key]) chats[key] = [];
-            chats[key].push(`You: ${text}`);
+            chats[key].push(text);
             input.value = '';
             saveLocal();
             renderChatMessages();
-            if (isOwnerAuthenticated) renderSellerDashboard();
         }
+
         function formatOrderWhatsAppText(order) {
             const items = Array.isArray(order.items) ? order.items : [];
             const lines = items.map((it, idx) => {
