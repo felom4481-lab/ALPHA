@@ -57,7 +57,7 @@ Premium streetwear. Timeless attitude.</h1>
                 <p data-i18n="hero_desc" class="text-gray-400 text-lg mb-8 max-w-md hidden">High quality monochrome essentials designed for everyday comfort and bold statement.</p>
                 <a href="#shop" data-i18n="explore_btn" class="inline-block bg-white text-black font-bold px-8 py-4 text-sm tracking-wider hover:bg-gray-200 transition-colors uppercase">Explore Drop</a>
             </div>
-            <div id="hero-container-wrapper" class="relative h-[400px] bg-neutral-900 rounded-lg overflow-hidden border border-neutral-800 flex items-center justify-center transition-all duration-300">
+            <div id="hero-container-wrapper" class="relative h-72 sm:h-[400px] bg-neutral-900 rounded-lg overflow-hidden border border-neutral-800 flex items-center justify-center transition-all duration-300">
                 <img id="hero-img" src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80" alt="Hero Outfit" class="w-full h-full object-cover opacity-80" style="object-position: center center;">
             </div>
         </div>
@@ -524,6 +524,33 @@ Premium streetwear. Timeless attitude.</h1>
             }
         };
 
+        async function saveStoreSettingsToSupabase() {
+            localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
+            const { error } = await supabaseClient
+                .from('store_settings')
+                .upsert({
+                    id: 1,
+                    settings: storeSettings,
+                    updated_at: new Date().toISOString()
+                });
+            if (error) {
+                console.error('Error saving store settings:', error.message);
+            }
+        }
+
+        async function loadStoreSettingsFromSupabase() {
+            const { data, error } = await supabaseClient
+                .from('store_settings')
+                .select('settings')
+                .eq('id', 1)
+                .maybeSingle();
+
+            if (!error && data && data.settings && typeof data.settings === 'object') {
+                storeSettings = { ...storeSettings, ...data.settings };
+                localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
+            }
+        }
+
         async function loadUserStateFromSupabase() {
             if (!currentUser) return;
             const { data, error } = await supabaseClient
@@ -659,21 +686,21 @@ Premium streetwear. Timeless attitude.</h1>
             img.style.objectPosition = storeSettings.heroPos || 'center center';
         }
 
-        function updateAnnouncementText() {
+        async function updateAnnouncementText() {
             const val = document.getElementById('admin-announcement-input').value.trim();
             if (!val) return;
             storeSettings.announcementEn = val;
             storeSettings.announcementAr = val;
-            saveLocal();
+            await saveStoreSettingsToSupabase();
             applyTranslations();
         }
 
-        function updateHeroMainTitle() {
+        async function updateHeroMainTitle() {
             const val = document.getElementById('admin-hero-title-input').value;
             if (!val.trim()) return;
             storeSettings.heroTitleEn = val;
             storeSettings.heroTitleAr = val;
-            saveLocal();
+            await saveStoreSettingsToSupabase();
             applyTranslations();
         }
 
@@ -684,14 +711,14 @@ Premium streetwear. Timeless attitude.</h1>
 
             if (fileInput.files && fileInput.files[0]) {
                 const reader = new FileReader();
-                reader.onload = function (e) {
+                reader.onload = async function (e) {
                     storeSettings.heroImg = e.target.result;
-                    saveLocal();
+                    await saveStoreSettingsToSupabase();
                     applyHeroSettings();
                 };
                 reader.readAsDataURL(fileInput.files[0]);
             } else {
-                saveLocal();
+                saveStoreSettingsToSupabase();
                 applyHeroSettings();
             }
         }
@@ -792,18 +819,18 @@ Premium streetwear. Timeless attitude.</h1>
             `).join('');
         }
 
-        function saveSocialLinks() {
+        async function saveSocialLinks() {
             ensureSocialDefaults();
             storeSettings.socialLinks = {
                 instagram: document.getElementById('admin-link-ig').value.trim(),
                 tiktok: document.getElementById('admin-link-tt').value.trim(),
                 facebook: document.getElementById('admin-link-fb').value.trim()
             };
-            saveLocal();
+            await saveStoreSettingsToSupabase();
             renderSocialLinks();
         }
 
-        function addCustomLink() {
+        async function addCustomLink() {
             ensureSocialDefaults();
             const title = document.getElementById('custom-link-title').value.trim();
             const url = document.getElementById('custom-link-url').value.trim();
@@ -811,15 +838,15 @@ Premium streetwear. Timeless attitude.</h1>
             storeSettings.customLinks.push({ title, url });
             document.getElementById('custom-link-title').value = '';
             document.getElementById('custom-link-url').value = '';
-            saveLocal();
+            await saveStoreSettingsToSupabase();
             renderSocialLinks();
             renderAdminSocialLinks();
         }
 
-        function deleteCustomLink(idx) {
+        async function deleteCustomLink(idx) {
             ensureSocialDefaults();
             storeSettings.customLinks.splice(idx, 1);
-            saveLocal();
+            await saveStoreSettingsToSupabase();
             renderSocialLinks();
             renderAdminSocialLinks();
         }
@@ -1746,6 +1773,7 @@ Premium streetwear. Timeless attitude.</h1>
         });
 
         async function initApp() {
+            await loadStoreSettingsFromSupabase();
             renderSocialLinks();
             applyTranslations();
             applyHeroSettings();
