@@ -1496,6 +1496,37 @@ Premium streetwear. Timeless attitude.</h1>
         };
 
         function renderSellerDashboard() {
+            async function addColorToProduct(id, event) {
+    if (event) event.preventDefault();
+    const p = products.find(x => String(x.id) === String(id));
+    if (!p) return;
+
+    const nameInput = document.getElementById(`new-color-name-${id}`);
+    const hexInput = document.getElementById(`new-color-hex-${id}`);
+    const imgInput = document.getElementById(`new-color-img-${id}`);
+
+    const colorName = (nameInput?.value || '').trim();
+    const colorHex = hexInput?.value || '#111111';
+    const colorImg = (imgInput?.value || '').trim() || p.image_url;
+
+    if (!colorName) {
+        alert('اكتب اسم اللون أولاً / Enter color name first.');
+        return;
+    }
+
+    await updateProductMeta(p, item => {
+        if (!Array.isArray(item.variants)) item.variants = [];
+        item.variants.push({
+            name: colorName,
+            hex: colorHex,
+            available: true,
+            img: colorImg
+        });
+    });
+
+    if (nameInput) nameInput.value = '';
+    if (imgInput) imgInput.value = '';
+}
             const validOrders = orders.filter(o => o.status !== 'Returned');
             const returnedOrders = orders.filter(o => o.status === 'Returned');
             const totalSold = validOrders.reduce((s, o) => s + (o.itemsCount || 1), 0);
@@ -1531,6 +1562,14 @@ Premium streetwear. Timeless attitude.</h1>
                 }).join('');
 
                 const colorBtns = p.variants.map((v, idx) => {
+                    const addColorForm = `
+    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-black/10">
+        <input id="new-color-name-${p.id}" type="text" placeholder="Color name" class="border border-black/20 rounded px-2 py-1 text-[10px] bg-white w-24">
+        <input id="new-color-hex-${p.id}" type="color" value="#111111" class="h-6 w-7 border border-black/20 rounded bg-white cursor-pointer">
+        <input id="new-color-img-${p.id}" type="text" placeholder="Image URL (optional)" class="border border-black/20 rounded px-2 py-1 text-[10px] bg-white flex-1 min-w-[110px]">
+        <button type="button" onclick="addColorToProduct('${p.id}', event)" class="px-2.5 py-1 bg-black text-white rounded text-[10px] font-bold">+ Add Color</button>
+    </div>
+`;
                     const avail = v.available !== false;
                     return `<button type="button" onclick="toggleProductColor('${p.id}', ${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${avail ? 'bg-white text-black border-black/20' : 'bg-red-50 text-red-600 border-red-200 line-through'}"><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${v.hex || '#111'}"></span>${v.name}</button>`;
                 }).join('');
