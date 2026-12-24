@@ -93,7 +93,7 @@ Premium streetwear. Timeless attitude.</h1>
         <div class="bg-white text-black w-full max-w-md rounded-lg p-6 shadow-2xl relative">
             <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 font-bold">✕</button>
             <h3 data-i18n="auth_title" class="text-xl font-black mb-2 uppercase">Sign in to ALPHA</h3>
-            <p data-i18n="auth_desc" class="text-xs text-gray-500 mb-6">Sign in with your Google account to sync your cart, chat, and owner studio.</p>
+            <p data-i18n="auth_desc" class="text-xs text-gray-500 mb-6">Sign in with your Google account to sync your cart, wishlist, chat, and owner studio.</p>
 
             <div class="space-y-4">
                 <button type="button" onclick="loginWithGoogle()" class="w-full bg-black text-white font-bold py-3 text-sm uppercase rounded hover:bg-neutral-800 transition-colors">
@@ -371,12 +371,19 @@ Premium streetwear. Timeless attitude.</h1>
         const SUPABASE_URL = 'https://ogozkdrdiqssfvhhdxma.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_72ia_95fGO-Ji1eC84QmKg_SaH0CJKS';
         const OWNER_EMAIL = 'a06383534@gmail.com';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        });
 
         const SIZES_LIST = ["S", "M", "L", "XL"];
         let currentLang = 'en';
         let activeCategory = 'All';
         let cart = JSON.parse(localStorage.getItem('alpha_cart') || '[]');
+        let wishlist = JSON.parse(localStorage.getItem('alpha_wishlist') || '[]');
         let products = [];
         let orders = JSON.parse(localStorage.getItem('alpha_orders') || '[]');
         let chats = JSON.parse(localStorage.getItem('alpha_chats') || '{"guest":["Welcome to ALPHA Support! How can we help?"]}');
@@ -427,7 +434,7 @@ Premium streetwear. Timeless attitude.</h1>
                 cat_tshirts: "T-Shirts",
                 cat_pants: "Pants",
                 auth_title: "Sign in to ALPHA",
-                auth_desc: "Sign in with your Google account to sync your cart, chat, and owner studio.",
+                auth_desc: "Sign in with your Google account to sync your cart, wishlist, chat, and owner studio.",
                 complete_order_title: "Complete Your Order",
                 order_name: "Full Name",
                 order_phone: "Phone Number",
@@ -463,7 +470,7 @@ Premium streetwear. Timeless attitude.</h1>
                 cat_tshirts: "تيشيرتات",
                 cat_pants: "بناطيل",
                 auth_title: "تسجيل الدخول إلى ألفا",
-                auth_desc: "سجل الدخول بحساب جوجل لمزامنة السلة والمحادثات واستوديو الإدارة.",
+                auth_desc: "سجل الدخول بحساب جوجل لمزامنة السلة والمفضلة والمحادثات واستوديو الإدارة.",
                 complete_order_title: "إتمام طلبك",
                 order_name: "الاسم الكامل",
                 order_phone: "رقم الهاتف",
@@ -475,11 +482,65 @@ Premium streetwear. Timeless attitude.</h1>
             }
         };
 
+        async function loadUserStateFromSupabase() {
+            if (!currentUser) return;
+            const { data, error } = await supabaseClient
+                .from('user_state')
+                .select('cart, wishlist')
+                .eq('user_id', currentUser.id)
+                .maybeSingle();
+
+            if (!error && data) {
+                cart = Array.isArray(data.cart) ? data.cart : [];
+                wishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
+                localStorage.setItem('alpha_cart', JSON.stringify(cart));
+                localStorage.setItem('alpha_wishlist', JSON.stringify(wishlist));
+                renderCart();
+                renderProducts();
+            } else if (!error && !data) {
+                await syncUserStateToSupabase();
+            }
+        }
+
+        async function syncUserStateToSupabase() {
+            localStorage.setItem('alpha_cart', JSON.stringify(cart));
+            localStorage.setItem('alpha_wishlist', JSON.stringify(wishlist));
+            if (!currentUser) return;
+
+            await supabaseClient
+                .from('user_state')
+                .upsert({
+                    user_id: currentUser.id,
+                    cart: cart,
+                    wishlist: wishlist,
+                    updated_at: new Date().toISOString()
+                });
+        }
+
         function saveLocal() {
             localStorage.setItem('alpha_cart', JSON.stringify(cart));
+            localStorage.setItem('alpha_wishlist', JSON.stringify(wishlist));
             localStorage.setItem('alpha_orders', JSON.stringify(orders));
             localStorage.setItem('alpha_chats', JSON.stringify(chats));
             localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
+            syncUserStateToSupabase();
+        }
+
+        function toggleWishlist(productId, event) {
+            if (event) event.stopPropagation();
+            if (!currentUser) {
+                document.getElementById('auth-modal').classList.remove('hidden');
+                return;
+            }
+            const idStr = String(productId);
+            const idx = wishlist.indexOf(idStr);
+            if (idx >= 0) {
+                wishlist.splice(idx, 1);
+            } else {
+                wishlist.push(idStr);
+            }
+            saveLocal();
+            renderProducts();
         }
 
         function getChatKey() {
@@ -582,6 +643,7 @@ Premium streetwear. Timeless attitude.</h1>
                     currentUser = null;
                     isOwnerAuthenticated = false;
                     updateAuthUI();
+                    document.getElementById('auth-modal').classList.remove('hidden');
                 });
             } else {
                 document.getElementById('auth-modal').classList.remove('hidden');
@@ -595,16 +657,20 @@ Premium streetwear. Timeless attitude.</h1>
         async function loginWithGoogle() {
             await supabaseClient.auth.signInWithOAuth({
                 provider: 'google',
-                options: { redirectTo: window.location.origin }
+                options: { redirectTo: window.location.href.split('#')[0] }
             });
         }
 
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
+        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
             currentUser = session?.user || null;
             if (!currentUser || currentUser.email !== OWNER_EMAIL) {
                 isOwnerAuthenticated = false;
             }
             updateAuthUI();
+            if (currentUser) {
+                closeAuthModal();
+                await loadUserStateFromSupabase();
+            }
         });
 
         function normalizeProduct(row) {
@@ -698,12 +764,17 @@ Premium streetwear. Timeless attitude.</h1>
             grid.innerHTML = filtered.map(p => {
                 const displayPrice = p.salePrice || p.price;
                 const hasSale = p.salePrice && p.salePrice < p.price;
+                const isFav = wishlist.includes(String(p.id));
                 const swatches = p.variants.map(v =>
                     `<span class="w-3.5 h-3.5 rounded-full border border-black/30 inline-block" style="background:${v.hex || '#111'}" title="${v.name}"></span>`
                 ).join('');
 
                 return `
-                    <div onclick="openProductModal('${p.id}')" class="group cursor-pointer border border-black/10 rounded-lg overflow-hidden bg-white hover:shadow-xl transition-all">
+                    <div onclick="openProductModal('${p.id}')" class="group cursor-pointer border border-black/10 rounded-lg overflow-hidden bg-white hover:shadow-xl transition-all relative">
+                        <button type="button" onclick="toggleWishlist('${p.id}', event)" aria-label="Wishlist"
+                            class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 border border-black/10 flex items-center justify-center shadow hover:scale-105 transition-transform ${isFav ? 'text-red-600' : 'text-gray-400'}">
+                            <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                        </button>
                         <div class="relative h-80 bg-gray-100 overflow-hidden">
                             <img src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                             ${p.outOfStock ? `<div class="absolute inset-0 bg-black/60 text-white font-black text-xs uppercase flex items-center justify-center tracking-widest">${translations[currentLang].out_of_stock_badge}</div>` : ''}
@@ -1368,14 +1439,26 @@ Premium streetwear. Timeless attitude.</h1>
             }
         });
 
-        // Initial Boot
-        applyTranslations();
-        applyHeroSettings();
-        updateAuthUI();
-        renderCart();
-        renderChatMessages();
-        fetchProductsFromSupabase();
-        loadOrdersFromSupabase();
+        async function initApp() {
+            applyTranslations();
+            applyHeroSettings();
+            renderCart();
+            renderChatMessages();
+            await fetchProductsFromSupabase();
+            await loadOrdersFromSupabase();
+
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            currentUser = session?.user || null;
+            updateAuthUI();
+
+            if (currentUser) {
+                await loadUserStateFromSupabase();
+            } else {
+                document.getElementById('auth-modal')?.classList.remove('hidden');
+            }
+        }
+
+        initApp();
     </script>
 
     <style>
