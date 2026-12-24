@@ -81,13 +81,20 @@ Premium streetwear. Timeless attitude.</h1>
     </section>
 
     <!-- About Section -->
+    <section id="about" class="bg-neutral-50 border-t border-black/10 py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto text-center space-y-3">
+            <h2 data-i18n="about" class="text-2xl font-black uppercase tracking-tight">ABOUT ALPHA</h2>
+            <p data-i18n="about_desc" class="text-gray-600 text-sm leading-relaxed">ALPHA crafts minimal, high-weight streetwear built for daily movement, clean silhouettes, and lasting comfort.</p>
+        </div>
+    </section>
+
     <!-- Social & Custom Links Footer -->
-<footer class="bg-black text-white py-10 px-4 sm:px-6 lg:px-8 border-t border-white/10">
-    <div class="max-w-7xl mx-auto flex flex-col items-center gap-6">
-        <div id="social-links-display" class="flex flex-wrap justify-center items-center gap-4"></div>
-        <p class="text-xs text-gray-500">© 2026 ALPHA. All rights reserved.</p>
-    </div>
-</footer>
+    <footer class="bg-black text-white py-10 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-col items-center gap-6">
+            <div id="social-links-display" class="flex flex-wrap justify-center items-center gap-4"></div>
+            <p class="text-xs text-gray-500">© 2026 ALPHA. All rights reserved.</p>
+        </div>
+    </footer>
 
     <!-- Customer Auth Modal -->
     <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden">
@@ -208,27 +215,6 @@ Premium streetwear. Timeless attitude.</h1>
                     <h4 class="font-bold text-base uppercase">Store Front Settings (Hero Content & Banner)</h4>
 
                     <div>
-                        <div class="bg-neutral-50 p-6 rounded-xl border border-black/10 space-y-4">
-    <h4 class="font-bold text-base uppercase">Social Media & Custom Links</h4>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <input type="url" id="admin-link-ig" placeholder="Instagram URL (https://...)" class="border border-black/20 p-2.5 rounded bg-white">
-        <input type="url" id="admin-link-tt" placeholder="TikTok URL (https://...)" class="border border-black/20 p-2.5 rounded bg-white">
-        <input type="url" id="admin-link-fb" placeholder="Facebook URL (https://...)" class="border border-black/20 p-2.5 rounded bg-white">
-    </div>
-    <button type="button" onclick="saveSocialLinks()" class="bg-black text-white font-bold px-5 py-2.5 uppercase text-xs rounded hover:bg-neutral-800">Save Social Links</button>
-
-    <hr class="border-black/10 my-2">
-
-    <div class="space-y-2">
-        <label class="block text-xs font-bold uppercase">Add Any Custom Link</label>
-        <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="custom-link-title" placeholder="Link Name (e.g. YouTube, Location, Channel)" class="sm:w-1/3 border border-black/20 p-2.5 rounded bg-white text-xs">
-            <input type="url" id="custom-link-url" placeholder="https://..." class="flex-1 border border-black/20 p-2.5 rounded bg-white text-xs">
-            <button type="button" onclick="addCustomLink()" class="bg-black text-white font-bold px-4 py-2.5 uppercase text-xs rounded hover:bg-neutral-800">+ Add</button>
-        </div>
-        <div id="admin-custom-links-list" class="space-y-1.5 pt-2 text-xs"></div>
-    </div>
-</div>
                         <label class="block text-xs font-bold uppercase mb-1">Top Announcement Text</label>
                         <div class="flex gap-2">
                             <input type="text" id="admin-announcement-input" placeholder="Announcement text..." class="flex-1 border border-black/20 p-2.5 rounded bg-white text-xs">
@@ -270,6 +256,28 @@ Premium streetwear. Timeless attitude.</h1>
                         </div>
                     </div>
                     <button type="button" onclick="uploadHeroImageFile()" class="w-full bg-black text-white font-bold px-6 py-3 uppercase text-xs rounded hover:bg-neutral-800">Apply & Update Hero Banner</button>
+                </div>
+
+                <div class="bg-neutral-50 p-6 rounded-xl border border-black/10 space-y-4">
+                    <h4 class="font-bold text-base uppercase">Social Media & Custom Links</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <input type="url" id="admin-link-ig" placeholder="Instagram URL (https://...)" class="border border-black/20 p-2.5 rounded bg-white">
+                        <input type="url" id="admin-link-tt" placeholder="TikTok URL (https://...)" class="border border-black/20 p-2.5 rounded bg-white">
+                        <input type="url" id="admin-link-fb" placeholder="Facebook URL (https://...)" class="border border-black/20 p-2.5 rounded bg-white">
+                    </div>
+                    <button type="button" onclick="saveSocialLinks()" class="bg-black text-white font-bold px-5 py-2.5 uppercase text-xs rounded hover:bg-neutral-800">Save Social Links</button>
+
+                    <hr class="border-black/10 my-2">
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase">Add Any Custom Link</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="custom-link-title" placeholder="Link Name (e.g. YouTube, Location, Channel)" class="sm:w-1/3 border border-black/20 p-2.5 rounded bg-white text-xs">
+                            <input type="url" id="custom-link-url" placeholder="https://..." class="flex-1 border border-black/20 p-2.5 rounded bg-white text-xs">
+                            <button type="button" onclick="addCustomLink()" class="bg-black text-white font-bold px-4 py-2.5 uppercase text-xs rounded hover:bg-neutral-800">+ Add</button>
+                        </div>
+                        <div id="admin-custom-links-list" class="space-y-1.5 pt-2 text-xs"></div>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -426,7 +434,9 @@ Premium streetwear. Timeless attitude.</h1>
             heroImg: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80",
             heroFit: "object-cover",
             heroPos: "center center",
-            visits: 155
+            visits: 155,
+            socialLinks: { instagram: "", tiktok: "", facebook: "" },
+            customLinks: []
         };
 
         const translations = {
@@ -644,6 +654,98 @@ Premium streetwear. Timeless attitude.</h1>
                 saveLocal();
                 applyHeroSettings();
             }
+        }
+
+        function ensureSocialDefaults() {
+            if (!storeSettings.socialLinks) {
+                storeSettings.socialLinks = { instagram: '', tiktok: '', facebook: '' };
+            }
+            if (!Array.isArray(storeSettings.customLinks)) {
+                storeSettings.customLinks = [];
+            }
+        }
+
+        function renderSocialLinks() {
+            ensureSocialDefaults();
+            const container = document.getElementById('social-links-display');
+            if (!container) return;
+
+            const links = [];
+            if (storeSettings.socialLinks.instagram) {
+                links.push({ label: 'Instagram', url: storeSettings.socialLinks.instagram });
+            }
+            if (storeSettings.socialLinks.tiktok) {
+                links.push({ label: 'TikTok', url: storeSettings.socialLinks.tiktok });
+            }
+            if (storeSettings.socialLinks.facebook) {
+                links.push({ label: 'Facebook', url: storeSettings.socialLinks.facebook });
+            }
+            storeSettings.customLinks.forEach(item => {
+                if (item.title && item.url) links.push({ label: item.title, url: item.url });
+            });
+
+            if (links.length === 0) {
+                container.innerHTML = `<span class="text-xs text-gray-500">Follow us soon</span>`;
+                return;
+            }
+
+            container.innerHTML = links.map(l => `
+                <a href="${l.url}" target="_blank" rel="noopener noreferrer"
+                   class="px-4 py-2 rounded-full border border-white/25 text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-colors">
+                    ${l.label}
+                </a>
+            `).join('');
+        }
+
+        function renderAdminSocialLinks() {
+            ensureSocialDefaults();
+            const ig = document.getElementById('admin-link-ig');
+            const tt = document.getElementById('admin-link-tt');
+            const fb = document.getElementById('admin-link-fb');
+            if (ig) ig.value = storeSettings.socialLinks.instagram || '';
+            if (tt) tt.value = storeSettings.socialLinks.tiktok || '';
+            if (fb) fb.value = storeSettings.socialLinks.facebook || '';
+
+            const listEl = document.getElementById('admin-custom-links-list');
+            if (!listEl) return;
+            listEl.innerHTML = storeSettings.customLinks.map((item, idx) => `
+                <div class="flex justify-between items-center bg-white border border-black/10 p-2 rounded">
+                    <span class="truncate"><strong>${item.title}:</strong> ${item.url}</span>
+                    <button type="button" onclick="deleteCustomLink(${idx})" class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function saveSocialLinks() {
+            ensureSocialDefaults();
+            storeSettings.socialLinks = {
+                instagram: document.getElementById('admin-link-ig').value.trim(),
+                tiktok: document.getElementById('admin-link-tt').value.trim(),
+                facebook: document.getElementById('admin-link-fb').value.trim()
+            };
+            saveLocal();
+            renderSocialLinks();
+        }
+
+        function addCustomLink() {
+            ensureSocialDefaults();
+            const title = document.getElementById('custom-link-title').value.trim();
+            const url = document.getElementById('custom-link-url').value.trim();
+            if (!title || !url) return;
+            storeSettings.customLinks.push({ title, url });
+            document.getElementById('custom-link-title').value = '';
+            document.getElementById('custom-link-url').value = '';
+            saveLocal();
+            renderSocialLinks();
+            renderAdminSocialLinks();
+        }
+
+        function deleteCustomLink(idx) {
+            ensureSocialDefaults();
+            storeSettings.customLinks.splice(idx, 1);
+            saveLocal();
+            renderSocialLinks();
+            renderAdminSocialLinks();
         }
 
         function updateAuthUI() {
@@ -1026,11 +1128,11 @@ Premium streetwear. Timeless attitude.</h1>
         }
 
         function syncAdminInputs() {
-            renderAdminSocialLinks();
             document.getElementById('admin-announcement-input').value = storeSettings.announcementEn || '';
             document.getElementById('admin-hero-title-input').value = storeSettings.heroTitleEn || '';
             document.getElementById('admin-hero-fit').value = storeSettings.heroFit || 'object-cover';
             document.getElementById('admin-hero-position').value = storeSettings.heroPos || 'center center';
+            renderAdminSocialLinks();
         }
 
         function initProductCreatorBuilder() {
@@ -1462,99 +1564,8 @@ Premium streetwear. Timeless attitude.</h1>
             }
         });
 
-        async function initApp() 
-        function ensureSocialDefaults() {
-    if (!storeSettings.socialLinks) {
-        storeSettings.socialLinks = { instagram: '', tiktok: '', facebook: '' };
-    }
-    if (!Array.isArray(storeSettings.customLinks)) {
-        storeSettings.customLinks = [];
-    }
-}
-
-function renderSocialLinks() {
-    renderSocialLinks();
-    ensureSocialDefaults();
-    const container = document.getElementById('social-links-display');
-    if (!container) return;
-
-    const links = [];
-    if (storeSettings.socialLinks.instagram) {
-        links.push({ label: 'Instagram', url: storeSettings.socialLinks.instagram });
-    }
-    if (storeSettings.socialLinks.tiktok) {
-        links.push({ label: 'TikTok', url: storeSettings.socialLinks.tiktok });
-    }
-    if (storeSettings.socialLinks.facebook) {
-        links.push({ label: 'Facebook', url: storeSettings.socialLinks.facebook });
-    }
-    storeSettings.customLinks.forEach(item => {
-        if (item.title && item.url) links.push({ label: item.title, url: item.url });
-    });
-
-    if (links.length === 0) {
-        container.innerHTML = `<span class="text-xs text-gray-500">Follow us soon</span>`;
-        return;
-    }
-
-    container.innerHTML = links.map(l => `
-        <a href="${l.url}" target="_blank" rel="noopener noreferrer"
-           class="px-4 py-2 rounded-full border border-white/25 text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-colors">
-            ${l.label}
-        </a>
-    `).join('');
-}
-
-function renderAdminSocialLinks() {
-    ensureSocialDefaults();
-    const ig = document.getElementById('admin-link-ig');
-    const tt = document.getElementById('admin-link-tt');
-    const fb = document.getElementById('admin-link-fb');
-    if (ig) ig.value = storeSettings.socialLinks.instagram || '';
-    if (tt) tt.value = storeSettings.socialLinks.tiktok || '';
-    if (fb) fb.value = storeSettings.socialLinks.facebook || '';
-
-    const listEl = document.getElementById('admin-custom-links-list');
-    if (!listEl) return;
-    listEl.innerHTML = storeSettings.customLinks.map((item, idx) => `
-        <div class="flex justify-between items-center bg-white border border-black/10 p-2 rounded">
-            <span class="truncate"><strong>${item.title}:</strong> ${item.url}</span>
-            <button type="button" onclick="deleteCustomLink(${idx})" class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">✕</button>
-        </div>
-    `).join('');
-}
-
-function saveSocialLinks() {
-    ensureSocialDefaults();
-    storeSettings.socialLinks = {
-        instagram: document.getElementById('admin-link-ig').value.trim(),
-        tiktok: document.getElementById('admin-link-tt').value.trim(),
-        facebook: document.getElementById('admin-link-fb').value.trim()
-    };
-    saveLocal();
-    renderSocialLinks();
-}
-
-function addCustomLink() {
-    ensureSocialDefaults();
-    const title = document.getElementById('custom-link-title').value.trim();
-    const url = document.getElementById('custom-link-url').value.trim();
-    if (!title || !url) return;
-    storeSettings.customLinks.push({ title, url });
-    document.getElementById('custom-link-title').value = '';
-    document.getElementById('custom-link-url').value = '';
-    saveLocal();
-    renderSocialLinks();
-    renderAdminSocialLinks();
-}
-
-function deleteCustomLink(idx) {
-    ensureSocialDefaults();
-    storeSettings.customLinks.splice(idx, 1);
-    saveLocal();
-    renderSocialLinks();
-    renderAdminSocialLinks();
-}{
+        async function initApp() {
+            renderSocialLinks();
             applyTranslations();
             applyHeroSettings();
             renderCart();
