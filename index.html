@@ -1612,6 +1612,37 @@ Premium streetwear. Timeless attitude.</h1>
         }
 
         async function toggleProductColor(id, colorIdx) {
+            async function addColorToProduct(id, event) {
+    if (event) event.preventDefault();
+    const p = products.find(x => String(x.id) === String(id));
+    if (!p) return;
+
+    const nameInput = document.getElementById(`new-color-name-${id}`);
+    const hexInput = document.getElementById(`new-color-hex-${id}`);
+    const imgInput = document.getElementById(`new-color-img-${id}`);
+
+    const colorName = (nameInput?.value || '').trim();
+    const colorHex = hexInput?.value || '#111111';
+    const colorImg = (imgInput?.value || '').trim() || p.image_url;
+
+    if (!colorName) {
+        alert('اكتب اسم اللون أولاً / Enter color name first.');
+        return;
+    }
+
+    await updateProductMeta(p, item => {
+        if (!Array.isArray(item.variants)) item.variants = [];
+        item.variants.push({
+            name: colorName,
+            hex: colorHex,
+            available: true,
+            img: colorImg
+        });
+    });
+
+    if (nameInput) nameInput.value = '';
+    if (imgInput) imgInput.value = '';
+}
             const p = products.find(x => String(x.id) === String(id));
             if (!p || !p.variants[colorIdx]) return;
             await updateProductMeta(p, item => {
