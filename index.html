@@ -37,6 +37,7 @@
                 </nav>
             </div>
             <div class="flex items-center gap-4">
+                <button type="button" onclick="toggleWishlistModal()" class="p-2 hover:bg-black/5 rounded-full transition-colors" title="Wishlist">♥</button>
                 <button type="button" onclick="toggleCart()" class="relative p-2 hover:bg-black/5 rounded-full transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                     <span id="cart-count" class="absolute top-0 right-0 bg-black text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
@@ -578,7 +579,35 @@ Premium streetwear. Timeless attitude.</h1>
         function getChatKey() {
             return currentUser?.email || 'guest';
         }
+function toggleWishlistModal() {
+    document.getElementById('wishlist-modal')?.classList.toggle('hidden');
+    renderWishlistModal();
+}
 
+function renderWishlistModal() {
+    const container = document.getElementById('wishlist-items');
+    if (!container) return;
+
+    const favProducts = products.filter(p => !p.isDraft && wishlist.includes(String(p.id)));
+    if (favProducts.length === 0) {
+        container.innerHTML = `<p class="text-gray-400 text-sm col-span-full text-center py-8">No items in wishlist yet. / لا توجد منتجات في المفضلة بعد.</p>`;
+        return;
+    }
+
+    container.innerHTML = favProducts.map(p => {
+        const displayPrice = p.salePrice || p.price;
+        return `
+            <div class="border border-black/10 rounded-lg p-3 flex gap-3 items-center bg-neutral-50">
+                <img src="${p.image_url}" alt="${p.name}" onclick="toggleWishlistModal(); openProductModal('${p.id}')" class="w-16 h-20 object-cover rounded bg-gray-100 cursor-pointer">
+                <div class="flex-1 min-w-0">
+                    <div onclick="toggleWishlistModal(); openProductModal('${p.id}')" class="font-bold text-sm truncate cursor-pointer hover:underline">${p.name}</div>
+                    <div class="text-xs font-bold mt-1">${displayPrice} EGP</div>
+                    <button type="button" onclick="toggleWishlist('${p.id}', event)" class="mt-2 text-[11px] font-bold text-red-600 hover:underline">Remove / إزالة</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
         function applyTranslations() {
             translations.en.announcement = storeSettings.announcementEn;
             translations.ar.announcement = storeSettings.announcementAr;
@@ -920,6 +949,7 @@ function renderSocialLinks() {
                 grid.innerHTML = `<p class="text-gray-400 col-span-full text-center py-10">No products available.</p>`;
                 return;
             }
+            renderWishlistModal();
 
             grid.innerHTML = filtered.map(p => {
                 const displayPrice = p.salePrice || p.price;
@@ -1621,6 +1651,13 @@ function renderSocialLinks() {
         }
 
         initApp();
+        <div id="wishlist-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden">
+    <div class="bg-white text-black w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-lg p-6 shadow-2xl relative">
+        <button type="button" onclick="toggleWishlistModal()" class="absolute top-4 right-4 font-bold p-2 bg-gray-100 rounded-full hover:bg-black hover:text-white transition-colors">✕</button>
+        <h3 class="text-xl font-black mb-4 uppercase">Wishlist / المفضلة</h3>
+        <div id="wishlist-items" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+</div>
     </script>
 
     <style>
