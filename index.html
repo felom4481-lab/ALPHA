@@ -346,7 +346,7 @@ Premium streetwear. Timeless attitude.</h1>
 
                     <div class="bg-white p-4 rounded-lg border border-black/10 space-y-3">
                         <label class="block text-xs font-bold uppercase">2. Sizes & Stock Control:</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs" id="sizes-builder-grid"></div>
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 text-xs" id="sizes-builder-grid"></div>
                     </div>
 
                     <div class="flex gap-4 pt-2">
@@ -419,7 +419,7 @@ Premium streetwear. Timeless attitude.</h1>
             }
         });
 
-        const SIZES_LIST = ["S", "M", "L", "XL","XXL","XXXL"];
+        const SIZES_LIST = ["S", "M", "L", "XL", "2XL", "3XL"];
         let currentLang = 'en';
         let activeCategory = 'All';
         let cart = JSON.parse(localStorage.getItem('alpha_cart') || '[]');
@@ -881,12 +881,12 @@ Premium streetwear. Timeless attitude.</h1>
                 meta = { note: row.description || '' };
             }
             const variants = Array.isArray(meta.variants) && meta.variants.length
-                ? meta.variants
-                : [{ name: 'Black', hex: '#111111', img: row.image_url || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' }];
+                ? meta.variants.map(v => ({ ...v, available: v.available !== false }))
+                : [{ name: 'Black', hex: '#111111', available: true, img: row.image_url || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80' }];
 
             const sizes = meta.sizes && typeof meta.sizes === 'object'
                 ? meta.sizes
-                : { S: true, M: true, L: true, XL: true };
+                : { S: true, M: true, L: true, XL: true, "2XL": true, "3XL": true };
 
             const origPrice = Number(meta.price ?? row.price ?? 0);
             const salePrice = meta.salePrice ? Number(meta.salePrice) : null;
@@ -966,9 +966,10 @@ Premium streetwear. Timeless attitude.</h1>
                 const displayPrice = p.salePrice || p.price;
                 const hasSale = p.salePrice && p.salePrice < p.price;
                 const isFav = wishlist.includes(String(p.id));
-                const swatches = p.variants.map(v =>
-                    `<span class="w-3.5 h-3.5 rounded-full border border-black/30 inline-block" style="background:${v.hex || '#111'}" title="${v.name}"></span>`
-                ).join('');
+                const swatches = p.variants.map(v => {
+                    const avail = v.available !== false;
+                    return `<span class="w-3.5 h-3.5 rounded-full border border-black/30 inline-block ${avail ? '' : 'opacity-25'}" style="background:${v.hex || '#111'}" title="${v.name}${avail ? '' : ' (Out of Stock)'}"></span>`;
+                }).join('');
 
                 return `
                     <div onclick="openProductModal('${p.id}')" class="group cursor-pointer border border-black/10 rounded-lg overflow-hidden bg-white hover:shadow-xl transition-all relative">
@@ -999,7 +1000,8 @@ Premium streetwear. Timeless attitude.</h1>
             const prod = products.find(p => String(p.id) === String(id));
             if (!prod) return;
             activeModalProduct = prod;
-            selectedColorIndex = 0;
+            const firstAvailColorIdx = prod.variants.findIndex(v => v.available !== false);
+            selectedColorIndex = firstAvailColorIdx >= 0 ? firstAvailColorIdx : 0;
             selectedSize = SIZES_LIST.find(s => prod.sizes[s] !== false) || null;
 
             prod.visits = (prod.visits || 0) + 1;
@@ -1016,6 +1018,7 @@ Premium streetwear. Timeless attitude.</h1>
             const p = activeModalProduct;
             if (!p) return;
             const variant = p.variants[selectedColorIndex] || p.variants[0];
+            const colorAvailable = variant && variant.available !== false;
             const displayPrice = p.salePrice || p.price;
             const hasSale = p.salePrice && p.salePrice < p.price;
 
@@ -1036,11 +1039,20 @@ Premium streetwear. Timeless attitude.</h1>
 
             document.getElementById('selected-color-name').textContent = variant.name;
 
-            document.getElementById('modal-colors').innerHTML = p.variants.map((v, idx) => `
-                <button type="button" onclick="selectModalColor(${idx})"
-                    class="w-7 h-7 rounded-full border-2 transition-transform ${idx === selectedColorIndex ? 'border-black scale-110 ring-2 ring-black/20' : 'border-black/20'}"
-                    style="background:${v.hex || '#111'}" title="${v.name}"></button>
-            `).join('');
+            document.getElementById('modal-colors').innerHTML = p.variants.map((v, idx) => {
+                const available = v.available !== false;
+                return `
+                    <button type="button" ${!available ? 'disabled' : `onclick="selectModalColor(${idx})"`}
+                        class="w-7 h-7 rounded-full border-2 transition-transform relative ${
+                            !available
+                                ? 'opacity-30 border-red-400 cursor-not-allowed'
+                                : idx === selectedColorIndex
+                                    ? 'border-black scale-110 ring-2 ring-black/20'
+                                    : 'border-black/20'
+                        }"
+                        style="background:${v.hex || '#111'}" title="${v.name}${!available ? ' (Out of Stock)' : ''}"></button>
+                `;
+            }).join('');
 
             document.getElementById('modal-sizes').innerHTML = SIZES_LIST.map(sz => {
                 const available = p.sizes[sz] !== false;
@@ -1064,6 +1076,13 @@ Premium streetwear. Timeless attitude.</h1>
             if (p.outOfStock) {
                 outBadge.classList.remove('hidden');
                 banner.textContent = translations[currentLang].sold_out_btn;
+                banner.className = 'mt-5 p-2.5 rounded text-xs font-bold text-center border border-red-200 bg-red-50 text-red-700';
+                addBtn.disabled = true;
+                addBtn.textContent = translations[currentLang].sold_out_btn;
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (!colorAvailable) {
+                outBadge.classList.add('hidden');
+                banner.textContent = `${variant.name} - ${translations[currentLang].sold_out_btn}`;
                 banner.className = 'mt-5 p-2.5 rounded text-xs font-bold text-center border border-red-200 bg-red-50 text-red-700';
                 addBtn.disabled = true;
                 addBtn.textContent = translations[currentLang].sold_out_btn;
@@ -1099,6 +1118,7 @@ Premium streetwear. Timeless attitude.</h1>
             const p = activeModalProduct;
             if (!p || p.outOfStock || !selectedSize) return;
             const variant = p.variants[selectedColorIndex] || p.variants[0];
+            if (!variant || variant.available === false) return;
             const unitPrice = p.salePrice || p.price;
 
             const existing = cart.find(i => String(i.productId) === String(p.id) && i.color === variant.name && i.size === selectedSize);
@@ -1263,6 +1283,7 @@ Premium streetwear. Timeless attitude.</h1>
             const variants = variantRows.map(r => ({
                 name: r.querySelector('.var-name')?.value.trim() || 'Black',
                 hex: r.querySelector('.var-hex')?.value || '#111111',
+                available: true,
                 img: r.querySelector('.var-url')?.value.trim() || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'
             }));
             const sizes = {};
@@ -1503,52 +1524,40 @@ Premium streetwear. Timeless attitude.</h1>
                 `).join('');
 
             const activeProds = products.filter(p => !p.isDraft);
-           const activeProds = products.filter(p => !p.isDraft);
-document.getElementById('admin-products-list').innerHTML = activeProds.map(p => {
-    const sizeBtns = SIZES_LIST.map(sz => {
-        const avail = p.sizes[sz] !== false;
-        return `<button type="button" onclick="toggleProductSize('${p.id}', '${sz}')" class="px-2 py-0.5 rounded text-[10px] font-bold border ${avail ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-600 border-red-200 line-through'}">${sz}</button>`;
-    }).join('');
+            document.getElementById('admin-products-list').innerHTML = activeProds.map(p => {
+                const sizeBtns = SIZES_LIST.map(sz => {
+                    const avail = p.sizes[sz] !== false;
+                    return `<button type="button" onclick="toggleProductSize('${p.id}', '${sz}')" class="px-2 py-0.5 rounded text-[10px] font-bold border ${avail ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-600 border-red-200 line-through'}">${sz}</button>`;
+                }).join('');
 
-    const colorBtns = p.variants.map((v, idx) => {
-        const avail = v.available !== false;
-        return `<button type="button" onclick="toggleProductColor('${p.id}', ${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${avail ? 'bg-white text-black border-black/20' : 'bg-red-50 text-red-600 border-red-200 line-through'}"><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${v.hex || '#111'}"></span>${v.name}</button>`;
-    }).join('');
+                const colorBtns = p.variants.map((v, idx) => {
+                    const avail = v.available !== false;
+                    return `<button type="button" onclick="toggleProductColor('${p.id}', ${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${avail ? 'bg-white text-black border-black/20' : 'bg-red-50 text-red-600 border-red-200 line-through'}"><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${v.hex || '#111'}"></span>${v.name}</button>`;
+                }).join('');
 
-    return `
-        <div class="border border-black/10 p-2.5 rounded bg-neutral-50 space-y-2">
-            <div class="flex justify-between items-center gap-2">
-                <div>
-                    <div class="font-bold">${p.name}</div>
-                    <div class="text-[11px] text-gray-500">${p.salePrice || p.price} EGP • ${p.outOfStock ? 'Out of Stock' : 'In Stock'}</div>
-                </div>
-                <div class="flex gap-1.5">
-                    <button type="button" onclick="toggleProductStock('${p.id}')" class="px-2.5 py-1 border border-black/20 bg-white rounded font-bold">${p.outOfStock ? 'Restock' : 'Sold Out'}</button>
-                    <button type="button" onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 bg-red-100 text-red-700 rounded font-bold">✕</button>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold text-gray-500">Sizes:</span>
-                ${sizeBtns}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold text-gray-500">Colors:</span>
-                ${colorBtns}
-            </div>
-        </div>
-    `;
-}).join('');
-                <div class="flex justify-between items-center border border-black/10 p-2.5 rounded bg-neutral-50">
-                    <div>
-                        <div class="font-bold">${p.name}</div>
-                        <div class="text-[11px] text-gray-500">${p.salePrice || p.price} EGP • ${p.outOfStock ? 'Out of Stock' : 'In Stock'}</div>
+                return `
+                    <div class="border border-black/10 p-2.5 rounded bg-neutral-50 space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <div>
+                                <div class="font-bold">${p.name}</div>
+                                <div class="text-[11px] text-gray-500">${p.salePrice || p.price} EGP • ${p.outOfStock ? 'Out of Stock' : 'In Stock'}</div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="toggleProductStock('${p.id}')" class="px-2.5 py-1 border border-black/20 bg-white rounded font-bold">${p.outOfStock ? 'Restock' : 'Sold Out'}</button>
+                                <button type="button" onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 bg-red-100 text-red-700 rounded font-bold">✕</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-bold text-gray-500">Sizes:</span>
+                            ${sizeBtns}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-bold text-gray-500">Colors:</span>
+                            ${colorBtns}
+                        </div>
                     </div>
-                    <div class="flex gap-1.5">
-                        <button type="button" onclick="toggleProductStock('${p.id}')" class="px-2.5 py-1 border border-black/20 bg-white rounded font-bold">${p.outOfStock ? 'Restock' : 'Sold Out'}</button>
-                        <button type="button" onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 bg-red-100 text-red-700 rounded font-bold">✕</button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
             document.getElementById('admin-orders-list').innerHTML = orders.length === 0
                 ? '<p class="text-gray-400">No orders yet.</p>'
@@ -1591,6 +1600,24 @@ document.getElementById('admin-products-list').innerHTML = activeProds.map(p => 
         async function toggleProductStock(id) {
             const p = products.find(x => String(x.id) === String(id));
             if (p) await updateProductMeta(p, item => { item.outOfStock = !item.outOfStock; });
+        }
+
+        async function toggleProductSize(id, size) {
+            const p = products.find(x => String(x.id) === String(id));
+            if (!p) return;
+            await updateProductMeta(p, item => {
+                if (!item.sizes) item.sizes = {};
+                item.sizes[size] = item.sizes[size] === false;
+            });
+        }
+
+        async function toggleProductColor(id, colorIdx) {
+            const p = products.find(x => String(x.id) === String(id));
+            if (!p || !p.variants[colorIdx]) return;
+            await updateProductMeta(p, item => {
+                if (!Array.isArray(item.variants) || !item.variants[colorIdx]) return;
+                item.variants[colorIdx].available = item.variants[colorIdx].available === false;
+            });
         }
 
         async function deleteProduct(id) {
