@@ -425,6 +425,7 @@ Premium streetwear. Timeless attitude.</h1>
         let cart = JSON.parse(localStorage.getItem('alpha_cart') || '[]');
         let wishlist = JSON.parse(localStorage.getItem('alpha_wishlist') || '[]');
         let products = [];
+        let productsLoaded = false;
         localStorage.removeItem('alpha_orders');
         let orders = [];
         let chats = JSON.parse(localStorage.getItem('alpha_chats') || '{"guest":["Welcome to ALPHA Support! How can we help?"]}');
@@ -992,6 +993,10 @@ Premium streetwear. Timeless attitude.</h1>
                 return;
             }
             products = (data || []).map(normalizeProduct);
+            productsLoaded = true;
+            try {
+                localStorage.setItem('alpha_products', JSON.stringify(products.filter(p => !p.isDraft).map(p => p._rawRow)));
+            } catch (_) {}
             renderProducts();
             if (isOwnerAuthenticated && currentUser && currentUser.email === OWNER_EMAIL) {
                 renderSellerDashboard();
@@ -1030,7 +1035,9 @@ Premium streetwear. Timeless attitude.</h1>
             const filtered = products.filter(p => !p.isDraft && (activeCategory === 'All' || p.category === activeCategory));
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<p class="text-gray-400 col-span-full text-center py-10">No products available.</p>`;
+                grid.innerHTML = productsLoaded
+                    ? `<p class="text-gray-400 col-span-full text-center py-10">No products available.</p>`
+                    : '<div class="h-80 rounded-lg bg-gray-100 animate-pulse"></div>'.repeat(3);
                 renderWishlistModal();
                 return;
             }
@@ -1847,12 +1854,26 @@ Premium streetwear. Timeless attitude.</h1>
             }
         }
 
+        function showCachedProducts() {
+            try {
+                const rows = JSON.parse(localStorage.getItem('alpha_products') || '[]');
+                if (rows.length) {
+                    products = rows.map(normalizeProduct);
+                    productsLoaded = true;
+                }
+            } catch (_) {}
+        }
+
         async function initApp() {
+            // show the last known products at once, then refresh them from the database
+            showCachedProducts();
+            renderProducts();
+            const productsRequest = fetchProductsFromSupabase();
             await loadStoreSettingsFromSupabase();
             refreshSettingsUI();
             renderCart();
             renderChatMessages();
-            await fetchProductsFromSupabase();
+            await productsRequest;
             subscribeRealtime();
 
             const { data: { session } } = await supabaseClient.auth.getSession();
