@@ -58,7 +58,7 @@ Premium streetwear. Timeless attitude.</h1>
                 <a href="#shop" data-i18n="explore_btn" class="inline-block bg-white text-black font-bold px-8 py-4 text-sm tracking-wider hover:bg-gray-200 transition-colors uppercase">Explore Drop</a>
             </div>
             <div id="hero-container-wrapper" class="relative h-72 sm:h-[400px] bg-neutral-900 rounded-lg overflow-hidden border border-neutral-800 flex items-center justify-center transition-all duration-300">
-                <img id="hero-img" src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80" alt="Hero Outfit" class="w-full h-full object-cover opacity-80" style="object-position: center center;">
+                <img id="hero-img" fetchpriority="high" alt="Hero Outfit" class="w-full h-full object-cover opacity-80" style="object-position: center center;">
             </div>
         </div>
     </section>
@@ -425,7 +425,8 @@ Premium streetwear. Timeless attitude.</h1>
         let cart = JSON.parse(localStorage.getItem('alpha_cart') || '[]');
         let wishlist = JSON.parse(localStorage.getItem('alpha_wishlist') || '[]');
         let products = [];
-        let orders = JSON.parse(localStorage.getItem('alpha_orders') || '[]');
+        localStorage.removeItem('alpha_orders');
+        let orders = [];
         let chats = JSON.parse(localStorage.getItem('alpha_chats') || '{"guest":["Welcome to ALPHA Support! How can we help?"]}');
         let currentUser = null;
         let isOwnerAuthenticated = false;
@@ -525,17 +526,18 @@ Premium streetwear. Timeless attitude.</h1>
         };
 
         async function saveStoreSettingsToSupabase() {
-            localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
             const { error } = await supabaseClient
                 .from('store_settings')
-                .upsert({
-                    id: 1,
-                    settings: storeSettings,
-                    updated_at: new Date().toISOString()
-                });
+                .upsert({ id: 1, settings: storeSettings, updated_at: new Date().toISOString() });
             if (error) {
                 console.error('Error saving store settings:', error.message);
+                alert('لم يتم الحفظ: ' + error.message);
+                await loadStoreSettingsFromSupabase();
+                refreshSettingsUI();
+                return false;
             }
+            localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
+            return true;
         }
 
         async function loadStoreSettingsFromSupabase() {
@@ -545,10 +547,25 @@ Premium streetwear. Timeless attitude.</h1>
                 .eq('id', 1)
                 .maybeSingle();
 
+            if (error) console.error('Error loading store settings:', error.message);
             if (!error && data && data.settings && typeof data.settings === 'object') {
                 storeSettings = { ...storeSettings, ...data.settings };
                 localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
             }
+        }
+
+        function refreshSettingsUI() {
+            renderSocialLinks();
+            applyTranslations();
+            applyHeroSettings();
+        }
+
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function isOwner() {
+            return currentUser?.email === OWNER_EMAIL;
         }
 
         async function loadUserStateFromSupabase() {
@@ -589,7 +606,6 @@ Premium streetwear. Timeless attitude.</h1>
         function saveLocal() {
             localStorage.setItem('alpha_cart', JSON.stringify(cart));
             localStorage.setItem('alpha_wishlist', JSON.stringify(wishlist));
-            localStorage.setItem('alpha_orders', JSON.stringify(orders));
             localStorage.setItem('alpha_chats', JSON.stringify(chats));
             localStorage.setItem('alpha_settings', JSON.stringify(storeSettings));
             syncUserStateToSupabase();
@@ -631,7 +647,7 @@ Premium streetwear. Timeless attitude.</h1>
                 const displayPrice = p.salePrice || p.price;
                 return `
                     <div class="border border-black/10 rounded-lg p-3 flex gap-3 items-center bg-neutral-50">
-                        <img src="${p.image_url}" alt="${p.name}" onclick="toggleWishlistModal(); openProductModal('${p.id}')" class="w-16 h-20 object-cover rounded bg-gray-100 cursor-pointer">
+                        <img loading="lazy" decoding="async" src="${p.image_url}" alt="${p.name}" onclick="toggleWishlistModal(); openProductModal('${p.id}')" class="w-16 h-20 object-cover rounded bg-gray-100 cursor-pointer">
                         <div class="flex-1 min-w-0">
                             <div onclick="toggleWishlistModal(); openProductModal('${p.id}')" class="font-bold text-sm truncate cursor-pointer hover:underline">${p.name}</div>
                             <div class="text-xs font-bold mt-1">${displayPrice} EGP</div>
@@ -679,11 +695,33 @@ Premium streetwear. Timeless attitude.</h1>
             applyTranslations();
         }
 
+        let heroRequested = '';
         function applyHeroSettings() {
             const img = document.getElementById('hero-img');
-            img.src = storeSettings.heroImg;
             img.className = `w-full h-full ${storeSettings.heroFit || 'object-cover'} opacity-80 transition-all duration-300`;
             img.style.objectPosition = storeSettings.heroPos || 'center center';
+            const url = storeSettings.heroImg;
+            if (!url || url === heroRequested) return;
+            heroRequested = url;
+            // swap only after the new image is fully downloaded
+            const next = new Image();
+            next.onload = () => { if (heroRequested === url) img.src = url; };
+            next.onerror = () => { if (heroRequested === url) heroRequested = ''; };
+            next.src = url;
+        }
+
+        async function compressImage(file, maxSide = 1600) {
+            const bitmap = await createImageBitmap(file);
+            const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(bitmap.width * scale);
+            canvas.height = Math.round(bitmap.height * scale);
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const toBlob = type => new Promise(res => canvas.toBlob(res, type, 0.82));
+            let blob = await toBlob('image/webp');
+            if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg');
+            if (!blob) throw new Error('compression failed');
+            return blob;
         }
 
         async function updateAnnouncementText() {
@@ -704,38 +742,31 @@ Premium streetwear. Timeless attitude.</h1>
             applyTranslations();
         }
 
-       async function uploadHeroImageFile() {
-    const fileInput = document.getElementById('admin-hero-file');
-    storeSettings.heroFit = document.getElementById('admin-hero-fit').value;
-    storeSettings.heroPos = document.getElementById('admin-hero-position').value;
-
-    if (fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-        const filePath = `hero/hero-banner.${ext}`;
-
-        const { error: uploadError } = await supabaseClient
-            .storage
-            .from('store-assets')
-            .upload(filePath, file, { upsert: true, contentType: file.type });
-
-        if (uploadError) {
-            alert('فشل رفع الصورة: ' + uploadError.message);
-            return;
+        async function uploadHeroImageFile() {
+            const file = document.getElementById('admin-hero-file').files?.[0];
+            const fit = document.getElementById('admin-hero-fit').value;
+            const pos = document.getElementById('admin-hero-position').value;
+            let url = null;
+            try {
+                if (file) {
+                    const blob = await compressImage(file);
+                    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+                    // a new name per upload, so no device or CDN can serve the old file
+                    const filePath = `hero/hero-${Date.now()}.${ext}`;
+                    const { error } = await supabaseClient.storage.from('store-assets')
+                        .upload(filePath, blob, { contentType: blob.type, cacheControl: '31536000' });
+                    if (error) throw error;
+                    url = supabaseClient.storage.from('store-assets').getPublicUrl(filePath).data.publicUrl;
+                }
+            } catch (err) {
+                alert('فشل رفع الصورة: ' + err.message);
+                return;
+            }
+            storeSettings = { ...storeSettings, heroFit: fit, heroPos: pos, ...(url ? { heroImg: url } : {}) };
+            if (!(await saveStoreSettingsToSupabase())) return;
+            applyHeroSettings();
+            alert('تم تحديث صورة الهيرو وحفظها للجميع بنجاح');
         }
-
-        const { data: urlData } = supabaseClient
-            .storage
-            .from('store-assets')
-            .getPublicUrl(filePath);
-
-        storeSettings.heroImg = `${urlData.publicUrl}?v=${Date.now()}`;
-    }
-
-    await saveStoreSettingsToSupabase();
-    applyHeroSettings();
-    alert('تم تحديث صورة الهيرو وحفظها للجميع بنجاح');
-}
 
         function ensureSocialDefaults() {
             if (!storeSettings.socialLinks) {
@@ -908,10 +939,11 @@ Premium streetwear. Timeless attitude.</h1>
                 isOwnerAuthenticated = false;
             }
             updateAuthUI();
-            if (currentUser) {
-                closeAuthModal();
-                await loadUserStateFromSupabase();
-            }
+            if (currentUser) closeAuthModal();
+            setTimeout(() => {
+                syncOwnerChannel();
+                if (currentUser) loadUserStateFromSupabase();
+            }, 0);
         });
 
         function normalizeProduct(row) {
@@ -1019,7 +1051,7 @@ Premium streetwear. Timeless attitude.</h1>
                             <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
                         </button>
                         <div class="relative h-80 bg-gray-100 overflow-hidden">
-                            <img src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <img loading="lazy" decoding="async" src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                             ${p.outOfStock ? `<div class="absolute inset-0 bg-black/60 text-white font-black text-xs uppercase flex items-center justify-center tracking-widest">${translations[currentLang].out_of_stock_badge}</div>` : ''}
                         </div>
                         <div class="p-4 space-y-2">
@@ -1366,7 +1398,7 @@ Premium streetwear. Timeless attitude.</h1>
             const key = getChatKey();
             const list = chats[key] || chats.guest || [];
             const box = document.getElementById('chat-messages');
-            box.innerHTML = list.map(m => `<div class="bg-gray-100 p-2 rounded">${m}</div>`).join('');
+            box.innerHTML = list.map(m => `<div class="bg-gray-100 p-2 rounded">${esc(m)}</div>`).join('');
             box.scrollTop = box.scrollHeight;
         }
 
@@ -1416,13 +1448,13 @@ Premium streetwear. Timeless attitude.</h1>
 
             const items = Array.isArray(order.items) ? order.items : [];
             const itemsHtml = items.map((it) =>
-                `<div>• ${it.name || 'Product'} ${it.color ? `(${it.color})` : ''} ${it.size ? `[${it.size}]` : ''} × ${it.qty || it.quantity || 1}</div>`
+                `<div>• ${esc(it.name || 'Product')} ${it.color ? `(${esc(it.color)})` : ''} ${it.size ? `[${esc(it.size)}]` : ''} × ${esc(it.qty || it.quantity || 1)}</div>`
             ).join('');
 
             details.innerHTML = `
-                <div><strong>Name:</strong> ${order.customer_name || order.name}</div>
-                <div><strong>Phone:</strong> ${order.customer_phone || order.phone}</div>
-                <div><strong>Address:</strong> ${order.customer_address || order.address}</div>
+                <div><strong>Name:</strong> ${esc(order.customer_name || order.name)}</div>
+                <div><strong>Phone:</strong> ${esc(order.customer_phone || order.phone)}</div>
+                <div><strong>Address:</strong> ${esc(order.customer_address || order.address)}</div>
                 <div style="margin-top:6px;"><strong>Items:</strong>${itemsHtml || `<div>• ${order.itemsCount || 1} piece(s)</div>`}</div>
                 <div style="margin-top:6px;font-weight:800;color:#15803d;">Total: ${order.total_price ?? order.total ?? 0} EGP</div>
             `;
@@ -1493,17 +1525,14 @@ Premium streetwear. Timeless attitude.</h1>
             };
 
             if (supabaseClient) {
-                const { data, error } = await supabaseClient
+                const { error } = await supabaseClient
                     .from('orders')
-                    .insert([dbPayload])
-                    .select()
-                    .single();
+                    .insert([dbPayload]);
 
                 if (error) {
                     alert('Error saving order: ' + error.message);
                     return;
                 }
-                if (data) savedRow = data;
             }
 
             const localOrderObj = {
@@ -1620,11 +1649,11 @@ Premium streetwear. Timeless attitude.</h1>
                     return `
                         <div class="border border-black/10 p-2.5 rounded bg-neutral-50 space-y-1.5">
                             <div class="flex justify-between items-center gap-2">
-                                <div class="font-bold">${o.name} (${o.total} EGP)</div>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${o.status}</span>
+                                <div class="font-bold">${esc(o.name)} (${o.total} EGP)</div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${esc(o.status)}</span>
                             </div>
-                            <div class="text-[11px] text-gray-600">${o.phone} • ${o.address}</div>
-                            <div class="text-[11px] text-gray-700">${itemsSummary}</div>
+                            <div class="text-[11px] text-gray-600">${esc(o.phone)} • ${esc(o.address)}</div>
+                            <div class="text-[11px] text-gray-700">${esc(itemsSummary)}</div>
                             <div class="flex gap-2 pt-1">
                                 <a href="${waUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 bg-emerald-600 text-white rounded font-bold">WhatsApp</a>
                                 ${o.status !== 'Returned' ? `<button type="button" onclick="markOrderReturned('${o.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-900 rounded font-bold">Return</button>` : ''}
@@ -1734,7 +1763,7 @@ Premium streetwear. Timeless attitude.</h1>
                 box.innerHTML = '<p class="text-gray-400">Select a conversation.</p>';
                 return;
             }
-            box.innerHTML = chats[selectedAdminUser].map(m => `<div class="bg-white border border-black/10 p-2 rounded">${m}</div>`).join('');
+            box.innerHTML = chats[selectedAdminUser].map(m => `<div class="bg-white border border-black/10 p-2 rounded">${esc(m)}</div>`).join('');
             box.scrollTop = box.scrollHeight;
         }
 
@@ -1786,19 +1815,50 @@ Premium streetwear. Timeless attitude.</h1>
             }
         });
 
+        function debounce(f, ms = 300) {
+            let t;
+            return () => { clearTimeout(t); t = setTimeout(f, ms); };
+        }
+        const reloadSettings = debounce(async () => { await loadStoreSettingsFromSupabase(); refreshSettingsUI(); });
+        const reloadProducts = debounce(fetchProductsFromSupabase);
+        const reloadOrders = debounce(() => { if (isOwner()) loadOrdersFromSupabase(); });
+        function reloadAll() { reloadSettings(); reloadProducts(); reloadOrders(); }
+
+        let ordersChannel = null;
+        function subscribeRealtime() {
+            supabaseClient.channel('store-public')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'store_settings' }, reloadSettings)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'price' }, reloadProducts)
+                .subscribe(status => { if (status === 'SUBSCRIBED') reloadAll(); });
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadAll(); });
+            window.addEventListener('online', reloadAll);
+        }
+
+        function syncOwnerChannel() {
+            if (isOwner() && !ordersChannel) {
+                ordersChannel = supabaseClient.channel('store-orders')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, reloadOrders)
+                    .subscribe();
+                reloadOrders();
+            } else if (!isOwner()) {
+                if (ordersChannel) supabaseClient.removeChannel(ordersChannel);
+                ordersChannel = null;
+                orders = [];
+            }
+        }
+
         async function initApp() {
             await loadStoreSettingsFromSupabase();
-            renderSocialLinks();
-            applyTranslations();
-            applyHeroSettings();
+            refreshSettingsUI();
             renderCart();
             renderChatMessages();
             await fetchProductsFromSupabase();
-            await loadOrdersFromSupabase();
+            subscribeRealtime();
 
             const { data: { session } } = await supabaseClient.auth.getSession();
             currentUser = session?.user || null;
             updateAuthUI();
+            syncOwnerChannel();
 
             if (currentUser) {
                 await loadUserStateFromSupabase();
