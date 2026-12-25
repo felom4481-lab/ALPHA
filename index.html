@@ -704,24 +704,38 @@ Premium streetwear. Timeless attitude.</h1>
             applyTranslations();
         }
 
-        function uploadHeroImageFile() {
-            const fileInput = document.getElementById('admin-hero-file');
-            storeSettings.heroFit = document.getElementById('admin-hero-fit').value;
-            storeSettings.heroPos = document.getElementById('admin-hero-position').value;
+       async function uploadHeroImageFile() {
+    const fileInput = document.getElementById('admin-hero-file');
+    storeSettings.heroFit = document.getElementById('admin-hero-fit').value;
+    storeSettings.heroPos = document.getElementById('admin-hero-position').value;
 
-            if (fileInput.files && fileInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = async function (e) {
-                    storeSettings.heroImg = e.target.result;
-                    await saveStoreSettingsToSupabase();
-                    applyHeroSettings();
-                };
-                reader.readAsDataURL(fileInput.files[0]);
-            } else {
-                saveStoreSettingsToSupabase();
-                applyHeroSettings();
-            }
+    if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const filePath = `hero/hero-banner.${ext}`;
+
+        const { error: uploadError } = await supabaseClient
+            .storage
+            .from('store-assets')
+            .upload(filePath, file, { upsert: true, contentType: file.type });
+
+        if (uploadError) {
+            alert('فشل رفع الصورة: ' + uploadError.message);
+            return;
         }
+
+        const { data: urlData } = supabaseClient
+            .storage
+            .from('store-assets')
+            .getPublicUrl(filePath);
+
+        storeSettings.heroImg = `${urlData.publicUrl}?v=${Date.now()}`;
+    }
+
+    await saveStoreSettingsToSupabase();
+    applyHeroSettings();
+    alert('تم تحديث صورة الهيرو وحفظها للجميع بنجاح');
+}
 
         function ensureSocialDefaults() {
             if (!storeSettings.socialLinks) {
