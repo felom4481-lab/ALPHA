@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ALPHA">
+<title>ALPHA</title>
+<link rel="manifest" href="/alpha.webmanifest">
+<link rel="apple-touch-icon" href="/alpha-180.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f2f2f2;color:#111;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#000;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+main{padding:12px;max-width:600px;margin:auto}
+input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin-bottom:8px;background:#fff}
+button,.b{border:0;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:700;background:#111;color:#fff;text-decoration:none;display:inline-block}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.muted{color:#666;font-size:13px}.tag{background:#eee;border-radius:20px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.ret{background:#f3e8ff}.red{background:#c62828}.green{background:#15803d}.blue{background:#1d4ed8}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>ALPHA</b><span><button id="refresh" hidden>تحديث</button> <button id="out" hidden>خروج</button></span></header>
+<main>
+<div id="gate" class="card"><p id="msg">جاري التحميل...</p><button id="in" hidden>الدخول بحساب جوجل</button></div>
+<div id="app" hidden>
+<input id="q" type="search" placeholder="ابحث بالاسم أو الرقم أو كود التتبع">
+<select id="f"></select>
+<div id="list"></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const OWNER='a06383534@gmail.com';
+const db=supabase.createClient('https://ogozkdrdiqssfvhhdxma.supabase.co','sb_publishable_72ia_95fGO-Ji1eC84QmKg_SaH0CJKS');
+const AR={New:'جديد',Confirmed:'متأكد',Preparing:'بيتجهز',Shipped:'مع شركة الشحن',Delivered:'اتسلم للعميل',Cancelled:'ملغي',Returned:'مرتجع'};
+const RET={requested:'مستني ردك',approved:'مقبول',rejected:'مرفوض',completed:'خلص'};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let orders=[],open=new Set(),channel;
+
+$('f').innerHTML='<option value="">كل الأوردرات</option><option value="ret">طلبات استرجاع / استبدال</option>'+Object.entries(AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+
+async function load(){
+  const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
+  if(error){alert('مقدرتش أجيب الأوردرات: '+error.message);return}
+  orders=data;render();
+}
+
+function render(){
+  const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+  const rows=orders.filter(o=>(!f||(f==='ret'?o.return_status==='requested':(o.status||'New')===f))&&
+    (!q||[o.customer_name,o.customer_phone,o.tracking_code].join(' ').toLowerCase().includes(q)));
+  $('list').innerHTML=rows.map(card).join('')||'<p class="muted">مفيش أوردرات.</p>';
+}
+
+function card(o){
+  const id=esc(o.id),st=o.status||'New',ret=o.return_status&&o.return_status!=='none';
+  let wa=String(o.customer_phone||'').replace(/\D/g,'').replace(/^00/,'');
+  if(/^01\d{9}$/.test(wa))wa='2'+wa;
+  const text=`أهلاً ${o.customer_name}، طلبك رقم ${o.tracking_code} من ALPHA: ${AR[st]||st}.`;
+  const items=(Array.isArray(o.items)?o.items:[]).map(i=>`<div>${esc(i.name)} ${esc(i.color||'')} ${esc(i.size||'')} × ${esc(i.qty||1)} — ${esc(i.price)} ج.م</div>`).join('');
+  const btn=(s,label,cls='')=>`<button class="${cls}" data-id="${id}" data-a="${s}">${label}</button>`;
+  return `<details class="card" data-o="${id}" ${open.has(String(o.id))?'open':''}>
+<summary><span><b>${esc(o.customer_name)}</b><div class="muted">${esc(o.tracking_code)} · ${esc(o.total_price)} ج.م</div></span>
+<span><span class="tag">${AR[st]||esc(st)}</span>${o.return_status==='requested'?' <span class="tag ret">استرجاع</span>':''}</span></summary>
+<p>${esc(o.customer_phone)}<br>${esc(o.customer_address)}</p>${items}
+<p class="muted">الشحن: ${esc(o.shipping_fee??0)} ج.م · الإجمالي: ${esc(o.total_price)} ج.م</p>
+${o.customer_notes?`<p>ملاحظة: ${esc(o.customer_notes)}</p>`:''}
+<div class="row"><a class="b" href="tel:${esc(o.customer_phone)}">اتصال</a><a class="b green" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(text)}">رسالة واتساب</a></div>
+<div class="row">${btn('Confirmed','متأكد')}${btn('Preparing','بيتجهز')}${btn('Delivered','اتسلم للعميل','green')}${btn('Cancelled','إلغاء','red')}</div>
+<div class="row"><input id="c-${id}" placeholder="اسم شركة الشحن" value="${esc(o.carrier_name||'')}"><input id="t-${id}" placeholder="رقم البوليصة" value="${esc(o.carrier_tracking_number||'')}"><input id="d-${id}" type="number" min="1" value="5" aria-label="أيام التوصيل"><span class="muted">أيام التوصيل المتوقعة</span>${btn('Shipped','اتسلم لشركة الشحن','blue')}</div>
+${ret?`<div class="card ret"><b>${o.return_type==='exchange'?'استبدال':'استرجاع'}: ${RET[o.return_status]||esc(o.return_status)}</b><p>${esc(o.return_reason||'')}</p><input id="n-${id}" placeholder="ردك (العميل هيشوفه)" value="${esc(o.return_note||'')}"><div class="row">${btn('approved','قبول','green')}${btn('rejected','رفض','red')}${btn('completed','المرتجع وصل')}</div></div>`:''}
+</details>`;
+}
+
+async function act(id,a){
+  const now=new Date(),patch={updated_at:now.toISOString()},val=p=>($(p+'-'+id)?.value||'').trim();
+  if(RET[a]){patch.return_status=a;patch.return_note=val('n')||null;if(a==='completed')patch.status='Returned'}
+  else{
+    patch.status=a;
+    if(a==='Delivered')patch.delivered_at=now.toISOString();
+    if(a==='Shipped'){
+      patch.carrier_name=val('c')||null;patch.carrier_tracking_number=val('t')||null;patch.shipped_at=now.toISOString();
+      patch.estimated_delivery_at=new Date(+now+Math.max(1,+val('d')||5)*864e5).toISOString();
+    }
+  }
+  if(!confirm('تأكيد: '+(AR[patch.status]||RET[a])+'؟'))return;
+  const {data,error}=await db.from('orders').update(patch).eq('id',id).select('id');
+  if(error||!data.length){alert('التحديث ماتمش: '+(error?.message||'مفيش صلاحية'));return}
+  await load();
+}
+
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)act(b.dataset.id,b.dataset.a)});
+$('list').addEventListener('toggle',e=>{const id=e.target.dataset.o;if(id)e.target.open?open.add(id):open.delete(id)},true);
+$('q').oninput=render;$('f').onchange=render;$('refresh').onclick=load;
+$('in').onclick=()=>db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/alpha'}});
+$('out').onclick=async()=>{await db.auth.signOut();location.reload()};
+
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();
+  const email=session?.user?.email;
+  $('out').hidden=!session;
+  if(email!==OWNER){$('msg').textContent=email?'الحساب ده مش حساب صاحب المتجر.':'سجل دخول بحساب صاحب المتجر.';$('in').hidden=!!email;return}
+  $('gate').hidden=true;$('app').hidden=false;$('refresh').hidden=false;
+  await load();
+  channel=db.channel('alpha-admin').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{
+    if(!$('list').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')load();
+  }).subscribe();
+})();
+</script>
+</body>
+</html>
